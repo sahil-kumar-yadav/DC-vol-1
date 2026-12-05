@@ -26,7 +26,7 @@ Master file: `main.tex` · Chapter list: `chapters/chapters.tex`
 | 18 | Wired vs Wireless Communication | Draft |
 | 19 | Communication System Architectures | Draft |
 | 20 | How One Bit Travels from Sender to Receiver | Draft |
-| 21 | Bit Rate, Symbol Rate and Data Rate | Planned |
-| 22 | Bandwidth, Latency, Throughput and Reliability | Planned |
-| 23 | Noise, Interference and Signal Distortion | Planned |
-| 24 | A Complete Overview of a Modern Communication System | Planned |
+| 21 | Bit Rate, Symbol Rate and Data Rate | Draft |
+| 22 | Bandwidth, Latency, Throughput and Reliability | Draft |
+| 23 | Noise, Interference and Signal Distortion | Draft |
+| 24 | A Complete Overview of a Modern Communication System | Draft |

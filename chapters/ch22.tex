@@ -1,0 +1,306 @@
+\chapter{Bandwidth, Latency, Throughput and Reliability}
+\label{ch:performance}
+
+\begin{prerequisites}
+Chapter~\ref{ch:one-bit} (transmission and propagation time), Chapter~\ref{ch:architectures} (packets, store-and-forward), Chapter~\ref{ch:rates} (bit rate).
+\end{prerequisites}
+
+\begin{learningobjectives}
+After studying this chapter you should be able to:
+\begin{enumerate}
+    \item Define bandwidth, latency, throughput, goodput and reliability, and say which question each answers.
+    \item Break latency into processing, queueing, transmission and propagation parts.
+    \item Derive the utilisation of a stop-and-wait protocol and the window needed to fill a link.
+    \item Convert a bit error rate into a packet loss probability and into the goodput under retransmission.
+    \item Convert an availability figure into downtime per year.
+\end{enumerate}
+\end{learningobjectives}
+
+\section{Four Words That Are Often Confused}
+\label{sec:four-words}
+
+People say ``fast connection'' when they mean different things. A video call needs a short delay; a large download needs a high rate; a bank transfer needs the data to be right. The words below name these separate qualities.
+
+\begin{definition}[Performance measures]
+\begin{itemize}
+    \item \emph{Bandwidth}: strictly, the width of the frequency range a channel passes, in hertz. In everyday networking the word is also used for the maximum bit rate of a link, in bit/s. This book uses \emph{bandwidth} for hertz and \emph{link rate} $R$ for bit/s.
+    \item \emph{Latency} (delay): the time for data to get from sender to receiver, in seconds.
+    \item \emph{Throughput}: the bit rate actually achieved over some period, in bit/s. \emph{Goodput} counts only useful user data (without headers and retransmitted copies).
+    \item \emph{Reliability}: how often the service does what it should, measured by the bit error rate, the packet loss probability, or the \emph{availability} (fraction of time the system works).
+\end{itemize}
+\end{definition}
+
+\begin{chemlens}
+Picture liquid flowing through a pipe. The pipe's \emph{diameter} sets how much can flow per second (link rate); its \emph{length} sets how long the first drop takes to arrive (latency). A fat, long pipe delivers a lot but late; a thin, short pipe delivers little but quickly. Throughput is what you actually collect in a bucket per second, and reliability is how often the pipe leaks.
+\end{chemlens}
+
+\section{The Parts of Latency}
+\label{sec:latency-parts}
+
+The delay of a packet through a network is the sum of four kinds of delay:
+\begin{enumerate}
+    \item \textbf{Processing}: a router reads the header and decides where to send the packet (microseconds or less).
+    \item \textbf{Queueing}: the packet waits behind others for the link to become free (zero to very long).
+    \item \textbf{Transmission}: pushing all $L$ bits onto the link, $L/R$ (\cref{eq:latency}).
+    \item \textbf{Propagation}: the travel time $d/v$ across the link.
+\end{enumerate}
+Chapter~\ref{ch:one-bit} computed the last two for a fibre link: $120\ \mu$s $+\ 4.903$~ms. Only the queueing delay depends on how busy the network is, so it is the part that varies from moment to moment.
+
+\subsection{Queueing: why a busy link is slow}
+
+Packets arrive at random times. Let the link serve $\mu$ packets per second ($\mu=R/L$) and let $\lambda$ packets per second arrive on average. The \emph{load} is $\rho=\lambda/\mu<1$. For random arrivals and random service times (the standard ``M/M/1'' queue model, derived in a course on queueing theory), the mean time a packet spends in the system, waiting plus being sent, is
+\begin{equation}
+  T = \frac{1}{\mu-\lambda} = \frac{1/\mu}{1-\rho}.
+  \label{eq:mm1}
+\end{equation}
+For our $1500$-byte packets at $100$~Mbit/s, $\mu=10^8/12\,000=8333$ packets/s, and $1/\mu=120\ \mu$s.
+
+\begin{table}[H]
+\centering
+\caption{Mean delay of a $100$~Mbit/s link carrying $1500$-byte packets at different loads, from \cref{eq:mm1}.}
+\label{tab:mm1}
+\begin{tabular}{@{}rr@{}}
+\toprule
+Load $\rho$ & Mean time in system ($\mu$s) \\
+\midrule
+0.50 & 240 \\
+0.80 & 600 \\
+0.90 & 1200 \\
+0.99 & 12\,000 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.78\linewidth,height=5.6cm,
+  xlabel={load $\rho$},ylabel={mean time ($\mu$s)},
+  xmin=0,xmax=1,ymin=0,ymax=2400,
+  grid=major,grid style={gray!25}]
+\addplot[thick,blue!70!black,domain=0:0.95,samples=100]{120/(1-x)};
+\addplot[only marks,mark=*,red!70!black] coordinates {(0.5,240) (0.8,600) (0.9,1200)};
+\end{axis}
+\end{tikzpicture}
+\caption{Delay against load for \cref{eq:mm1}. Below about $50\%$ load the delay is only a few times the transmission time; near full load it grows without limit. The dots are the first three rows of \cref{tab:mm1}.}
+\label{fig:mm1}
+\end{figure}
+
+\begin{sanitycheck}
+As $\rho\to0$ nobody else is waiting, so $T\to1/\mu=120\ \mu$s, the transmission time of one packet. \emph{Agreed.} At $\rho=0.5$, $T=120/0.5=240\ \mu$s: one packet's own service plus, on average, one other packet's worth of waiting. At $\rho=0.99$, $T=120/0.01=12\,000\ \mu$s. A link run near $100\%$ load is almost useless for delay-sensitive traffic, which is why networks are built with spare capacity.
+\end{sanitycheck}
+
+\section{Throughput and Utilisation}
+\label{sec:throughput}
+
+A link rated $R$ does not necessarily deliver $R$. Consider the simplest protocol, \emph{stop-and-wait}: the sender transmits one packet and then waits for the acknowledgement before sending the next. One cycle takes
+\[
+  T_{\text{cycle}} = t_{\text{tx}} + 2t_p,
+\]
+the transmission time of the packet plus the propagation time there and back (the acknowledgement is small and its transmission time is neglected). During a cycle the sender is busy for only $t_{\text{tx}}$. The \emph{utilisation} is therefore
+\begin{equation}
+  U = \frac{t_{\text{tx}}}{t_{\text{tx}} + 2t_p},
+  \qquad
+  \text{throughput} = U\,R.
+  \label{eq:stop-wait}
+\end{equation}
+
+\begin{workedexample}[Stop-and-wait over 1000 km]
+Using $t_{\text{tx}}=120\ \mu$s and $t_p=4.903$~ms: $T_{\text{cycle}} = 0.120+9.806 = 9.927$~ms (the lab prints $9.927$~ms), so $U = 0.120/9.927 = 1.209\%$ and the throughput is only $1.209$~Mbit/s on a $100$~Mbit/s link.
+\end{workedexample}
+
+To fill the link we must keep many packets in flight. The number needed is the cycle time divided by the packet time, rounded up: $\lceil9.927/0.120\rceil=\lceil82.7\rceil=83$ packets, about $0.12$~MB, which is the bandwidth-delay product of Chapter~\ref{ch:one-bit} (the round-trip one, twice the one-way $61.3$~kB) plus one packet. Protocols such as TCP use a \emph{window} of this size.
+
+\begin{sanitycheck}
+Limits of \cref{eq:stop-wait}: if $t_p\to0$ then $U\to1$ (no waiting, full use). If $t_p\gg t_{\text{tx}}$ then $U\approx t_{\text{tx}}/(2t_p)$. Here that is $0.120/9.806=1.22\%$, close to the exact $1.209\%$. \emph{Agreed.} Notice that raising the link rate makes it \emph{worse}: at $1$~Gbit/s, $t_{\text{tx}}=12\ \mu$s and $U$ drops to $0.12\%$ with $t_p$ unchanged.
+\end{sanitycheck}
+
+\section{Reliability}
+\label{sec:reliability}
+
+\subsection{From bit errors to packet loss}
+
+A packet of $L$ bits is received correctly only if every bit is correct. If bit errors are independent with probability $p$ each, the probability that one bit is right is $1-p$ and that all $L$ are right is
+\begin{equation}
+  P_{\text{ok}} = (1-p)^L, \qquad P_{\text{loss}} = 1-(1-p)^L \approx Lp\ \ (Lp\ll1).
+  \label{eq:packet-ok}
+\end{equation}
+\Cref{tab:packet-loss} shows $L=12\,000$ bits.
+
+\begin{table}[H]
+\centering
+\caption{Packet success and loss for $12\,000$-bit packets at several bit error rates.}
+\label{tab:packet-loss}
+\begin{tabular}{@{}rrr@{}}
+\toprule
+BER $p$ & $P_{\text{ok}}$ & $P_{\text{loss}}$ \\
+\midrule
+$10^{-3}$ & 0.000006 & 0.999994 \\
+$10^{-4}$ & 0.301176 & 0.698824 \\
+$10^{-5}$ & 0.886920 & 0.113080 \\
+$10^{-6}$ & 0.988072 & 0.011928 \\
+$10^{-7}$ & 0.998801 & 0.001199 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{sanitycheck}
+For $p=10^{-6}$, $Lp = 0.012$, and the approximation $P_{\text{loss}}\approx Lp$ gives $0.012$, against the exact $0.011928$. \emph{Agreed.} For $p=10^{-4}$, $Lp=1.2$ is not small, so the approximation fails (it would give a probability above $1$); the exact value is $0.699$. A bit error rate that looks tiny, $10^{-4}$, loses $70\%$ of long packets. This is one reason links are built for much lower error rates and why error-correcting codes (Volume~6) are valuable.
+\end{sanitycheck}
+
+\subsection{Retransmission and goodput}
+
+If each attempt is lost with probability $q$ and the sender repeats until success, the number of attempts $N$ satisfies $P(N=k)=q^{k-1}(1-q)$. The mean is
+\[
+  E[N]=\sum_{k=1}^{\infty}k\,q^{k-1}(1-q)=\frac{1}{1-q},
+\]
+using $\sum_{k\ge1}kq^{k-1}=1/(1-q)^2$. Each delivered packet therefore costs $1/(1-q)$ transmissions, and the goodput is
+\begin{equation}
+  \text{goodput} = R\,(1-q).
+  \label{eq:goodput}
+\end{equation}
+At $q=0.1$ the mean number of sends is $1.111$ and a $100$~Mbit/s link gives $90$~Mbit/s; at $q=0.5$ the sends are $2.000$ and the goodput $50$~Mbit/s. Retransmission also adds delay: each repeat costs at least one extra round trip.
+
+\subsection{Availability}
+
+A system alternates between working and failed. Its \emph{availability} $A$ is the fraction of time it works. Downtime per year is $(1-A)\times365\times24$ hours.
+
+\begin{table}[H]
+\centering
+\caption{Availability and downtime per year (the ``nines'').}
+\label{tab:nines}
+\begin{tabular}{@{}rr@{}}
+\toprule
+Availability & Downtime per year \\
+\midrule
+99\% & 87.6 hours \\
+99.9\% & 8.76 hours \\
+99.99\% & 52.6 minutes \\
+99.999\% & 5.26 minutes \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Check: $0.01\times8760=87.6$~h. Each extra ``nine'' divides downtime by ten.
+
+\section{Putting the Measures Together}
+\label{sec:together}
+
+\begin{table}[H]
+\centering
+\caption{What each measure answers, and typical ways to improve it.}
+\label{tab:perf-summary}
+\begin{tabularx}{\linewidth}{@{}l Y Y@{}}
+\toprule
+Measure & Question answered & Improve by \\
+\midrule
+Bandwidth / link rate & How much can pass per second? & More spectrum, higher-order modulation, better SNR \\
+Latency & How long until it arrives? & Shorter path, fewer hops, less queueing; \emph{not} a faster link alone \\
+Throughput & How much actually arrives per second? & Larger windows, less loss, less overhead \\
+Reliability & How often is it right and available? & Better SNR, coding, retransmission, redundant paths \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+A video call tolerates some loss but not delay; a file transfer tolerates delay but not loss; a stock-trading link wants both. Knowing which measure the application cares about decides which design choices matter.
+
+\section{A Short Computer Lab}
+\label{sec:lab22}
+
+\lstinputlisting[caption={Stop-and-wait, packet loss, queueing delay and availability.},label={lst:performance}]{code/ch22_performance.py}
+
+Expected output:
+\begin{lstlisting}[language={},numbers=none,frame=single]
+transmission 120.0 us, propagation 4.903 ms
+
+stop-and-wait cycle = 9.927 ms
+utilisation = 1.209 %, throughput = 1.209 Mbit/s
+packets needed in flight to fill the link: 83
+window of 83 packets = 0.12 MB
+
+   BER     P(packet ok)   P(packet lost)
+  1e-03     0.000006       0.999994
+  1e-04     0.301176       0.698824
+  1e-05     0.886920       0.113080
+  1e-06     0.988072       0.011928
+  1e-07     0.998801       0.001199
+
+loss probability  expected sends  goodput (Mbit/s) of a 100 Mbit/s link
+      0.00           1.000          100.0
+      0.01           1.010           99.0
+      0.10           1.111           90.0
+      0.50           2.000           50.0
+
+service rate mu = 8333 packets/s
+ load   waiting+service time (us)
+ 0.50          240
+ 0.80          600
+ 0.90         1200
+ 0.99        12000
+
+availability   downtime per year
+    99.000 %      87.60 hours
+    99.900 %       8.76 hours
+    99.990 %      52.56 minutes
+    99.999 %       5.26 minutes
+\end{lstlisting}
+
+\begin{chaptertakeaway}
+\begin{itemize}
+    \item Bandwidth (hertz), link rate, latency, throughput, goodput and reliability measure different things.
+    \item Latency $=$ processing $+$ queueing $+$ $L/R$ $+$ $d/v$; queueing grows as $1/(1-\rho)$.
+    \item Stop-and-wait utilisation is $t_{\text{tx}}/(t_{\text{tx}}+2t_p)$; fill long links with a window of about the round-trip bandwidth-delay product.
+    \item $P_{\text{ok}}=(1-p)^L$; with retransmission, goodput $=R(1-q)$.
+    \item Each extra ``nine'' of availability cuts downtime tenfold.
+\end{itemize}
+\end{chaptertakeaway}
+
+\section*{Exercises}
+\addcontentsline{toc}{section}{Exercises}
+
+\exercise[Warm-up] Name the delay component that depends on how busy the network is.
+
+\exercise[Calculation] A $1$~Gbit/s link has $100$~km of fibre ($t_p=490.3\ \mu$s). With $1500$-byte packets, find the stop-and-wait utilisation.
+
+\exercise[Calculation] A $1000$-byte packet crosses a channel with BER $10^{-5}$. Find the probability that it arrives intact.
+
+\exercise[Calculation] A link loses $20\%$ of the packets it carries and the sender retransmits until success. Find the mean number of transmissions per packet and the goodput on a $100$~Mbit/s link.
+
+\exercise[Calculation] At load $\rho=0.8$ on the link of \cref{tab:mm1}, what is the mean time in the system? How many times the transmission time is it?
+
+\exercise[Calculation] How much downtime per year does $99.95\%$ availability allow?
+
+\exercise[Calculation] How many $1500$-byte packets must be in flight to fill a $1$~Gbit/s link with $100$~km of fibre?
+
+\exercise[Concept] Why does doubling the link rate not halve the delay of a message crossing a long link?
+
+\exercise[Concept] Why does queueing delay grow so quickly as the load approaches $100\%$?
+
+\exercise[Lab] Change the packet size in the program to $1500$ bytes at $1$~Gbit/s and find the new stop-and-wait utilisation. The program's link is $1000$~km long; compare with exercise~22.2, which has $100$~km.
+
+\section*{Answers to Selected Exercises}
+\addcontentsline{toc}{section}{Answers to Selected Exercises}
+
+\textbf{22.1:} Queueing delay.
+
+\textbf{22.2:} $t_{\text{tx}}=12\,000/10^9=12\ \mu$s; cycle $=12+980.6=992.6\ \mu$s; $U=12/992.6=1.21\%$ (about $12$~Mbit/s throughput).
+
+\textbf{22.3:} $L=8000$ bits; $(1-10^{-5})^{8000}\approx e^{-0.08}=0.923$, so a $7.7\%$ loss probability.
+
+\textbf{22.4:} $E[N]=1/0.8=1.25$; goodput $=100\times0.8=80$~Mbit/s.
+
+\textbf{22.5:} $T=120/0.2=600\ \mu$s, five times the transmission time.
+
+\textbf{22.6:} $(1-0.9995)\times525\,600$~min $=262.8$~min $\approx4.38$~hours.
+
+\textbf{22.7:} $\lceil992.6/12\rceil=\lceil82.7\rceil=83$ packets.
+
+\textbf{22.8:} A faster link shortens only the transmission time $L/R$; the propagation time $d/v$ is set by distance and the speed of light in the medium and does not change.
+
+\textbf{22.9:} When the load is near $1$ the link has almost no idle time in which a queue can drain, so each random burst of arrivals leaves a backlog that persists. In \cref{eq:mm1} the denominator $1-\rho$ tends to zero.
+
+\textbf{22.10:} Set \texttt{R = 1e9}: $t_{\text{tx}}=12\ \mu$s and $U=12/(12+9806)=0.122\%$, ten times lower than at $100$~Mbit/s over the same distance and ten times lower than exercise~22.2 because the distance is ten times larger.
+
+\section*{Further Reading}
+\addcontentsline{toc}{section}{Further Reading}
+Queueing theory, TCP window control and reliability engineering each have standard textbooks; later volumes return to retransmission protocols (ARQ) and to the error-correcting codes that lower $p$ in the first place.
