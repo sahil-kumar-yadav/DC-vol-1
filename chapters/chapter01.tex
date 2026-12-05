@@ -1,0 +1,184 @@
+\chapter{What Is Communication?}
+\label{ch:what-is-communication}
+
+\begin{learningobjectives}
+After studying this chapter, the reader should be able to:
+\begin{enumerate}
+    \item Explain the meaning and purpose of communication.
+    \item Identify the sender, message, transmitter, channel, receiver and destination.
+    \item Distinguish information, data and signals at an introductory level.
+    \item Describe the basic stages in a communication process.
+    \item Give examples of wired, wireless and optical communication.
+\end{enumerate}
+\end{learningobjectives}
+
+\section{Why Do We Need Communication?}
+Imagine that you are in one room and want to tell someone in another room
+that a door is open. You could speak, write a note, make a phone call or
+send a message using a computer. These methods look different, but they
+share one purpose: transferring a message from one place or person to another.
+
+Communication is essential whenever information must be shared across
+distance, time or physical separation.
+
+\begin{intuition}
+Think of communication as delivering a package. The package is the message,
+the delivery method is the channel, and the person receiving it is the
+destination. In an electronic communication system, the package is
+represented using signals that can travel through a physical medium.
+\end{intuition}
+
+\section{A Basic Definition}
+\begin{definition}[Communication]
+Communication is the process of conveying information or a message from
+a source to a destination through some medium or channel.
+\end{definition}
+
+The definition contains several important ideas:
+\begin{itemize}
+    \item \textbf{Source:} where the message originates.
+    \item \textbf{Message:} the information that is to be conveyed.
+    \item \textbf{Transmitter:} the system that prepares the message for transmission.
+    \item \textbf{Channel:} the medium through which the signal travels.
+    \item \textbf{Receiver:} the system that observes the received signal and attempts to recover the message.
+    \item \textbf{Destination:} the intended recipient of the information.
+\end{itemize}
+
+\section{The Basic Communication-System Model}
+
+Figure~\ref{fig:basic-communication-model} shows a simplified communication
+system. The transmitter converts the message into a form suitable for the
+channel. The receiver processes the signal and reconstructs an estimate of
+the original message.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  block/.style={draw,rounded corners,minimum width=2.5cm,
+                minimum height=1.0cm,align=center,fill=blue!5},
+  arrow/.style={-{Stealth[length=2.5mm]},thick},
+  node distance=1.1cm
+]
+\node[block] (source) {Information\\source};
+\node[block,right=of source] (tx) {Transmitter};
+\node[block,right=of tx,minimum width=2.8cm] (channel) {Communication\\channel};
+\node[block,right=of channel] (rx) {Receiver};
+\node[block,right=of rx] (dest) {Destination};
+
+\draw[arrow] (source) -- node[above,align=center]{Message} (tx);
+\draw[arrow] (tx) -- node[above]{Signal} (channel);
+\draw[arrow] (channel) -- node[above]{Received signal} (rx);
+\draw[arrow] (rx) -- node[above,align=center]{Recovered\\message} (dest);
+
+\node[below=0.65cm of channel,align=center,text width=3.0cm]
+  (noise) {Noise and interference may affect the signal};
+\draw[-{Stealth[length=2mm]},thick] (noise.north) -- (channel.south);
+\end{tikzpicture}
+\caption{A simplified model of a communication system.}
+\label{fig:basic-communication-model}
+\end{figure}
+
+\section{Understanding Each Block}
+
+\subsection{Information Source}
+The information source creates the message. It may be a person speaking,
+a temperature sensor, a camera, a computer or an industrial machine.
+
+\subsection{Transmitter}
+The transmitter prepares the message for transmission. In a digital
+communication system, this may involve converting information into bits,
+adding error protection, mapping bits to symbols and generating a physical
+waveform.
+
+\subsection{Communication Channel}
+The channel is the medium through which the signal travels. Examples include:
+\begin{itemize}
+    \item Copper cable.
+    \item Optical fibre.
+    \item Free space between wireless antennas.
+    \item An underwater acoustic path.
+\end{itemize}
+
+\subsection{Receiver}
+The receiver observes the signal after it has passed through the channel.
+It processes the observation to estimate the transmitted symbols or bits
+and reconstruct the original message.
+
+\subsection{Noise and Interference}
+A real channel may alter the signal. Noise, interference, attenuation and
+distortion can make the received signal different from the transmitted
+signal. These effects will be studied in detail in later chapters.
+
+\section{A Simple Worked Example}
+
+\begin{workedexample}[Sending a short message]
+Suppose Alice wants to send the word \texttt{HI} to Bob using a digital
+communication system.
+
+\begin{enumerate}
+    \item Alice creates the message \texttt{HI}.
+    \item The system represents the characters using a character-encoding
+    scheme.
+    \item The resulting data is represented as a sequence of bits.
+    \item The transmitter converts the bits into a physical signal.
+    \item The signal travels through a channel.
+    \item Bob's receiver processes the received signal and estimates the bits.
+    \item The system converts the recovered data back into the characters
+    \texttt{HI}.
+\end{enumerate}
+
+The exact character codes and signal-generation methods will be introduced
+in later chapters. The purpose here is to understand the sequence of tasks.
+\end{workedexample}
+
+\section{Types of Communication Channels}
+
+\subsection{Wired Communication}
+The signal travels through a guided physical medium, such as copper cable
+or optical fibre.
+
+\subsection{Wireless Communication}
+The signal travels through an unguided medium, commonly the air or free
+space, using electromagnetic waves.
+
+\subsection{Optical Communication}
+Information is carried using light. Optical fibre systems guide light
+through a fibre, while free-space optical systems transmit light through
+the atmosphere or space.
+
+\section{Communication Is Not the Same as Perfect Recovery}
+
+Sending a signal does not guarantee that the receiver will recover the
+message correctly. A communication system must be designed to manage
+channel impairments. Later chapters will explain how modulation, filtering,
+synchronization, equalization and error-control coding help achieve reliable
+communication.
+
+\begin{chaptertakeaway}
+\begin{itemize}
+    \item Communication transfers information from a source to a destination.
+    \item A basic communication system contains a source, transmitter,
+    channel, receiver and destination.
+    \item The transmitter creates a signal suitable for the channel.
+    \item The receiver processes the received signal to recover the message.
+    \item Real channels can introduce noise, interference and distortion.
+    \item Communication can use wired, wireless or optical media.
+\end{itemize}
+\end{chaptertakeaway}
+
+\section{Review Questions}
+\begin{enumerate}
+    \item Define communication in your own words.
+    \item What is the difference between a message and a signal?
+    \item Identify the transmitter and channel in a mobile-phone call.
+    \item Give two examples each of wired and wireless communication.
+    \item Why might the message recovered by a receiver differ from the
+    original transmitted message?
+    \item Draw a block diagram of a basic communication system and explain
+    the function of each block.
+\end{enumerate}
+
+\section{Further Reading}
+The foundational model presented in this chapter is a simplified
+abstraction. More detailed models will be introduced when studying
+information theory, digital modulation and practical transceivers.

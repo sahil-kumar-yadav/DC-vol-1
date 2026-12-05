@@ -1,0 +1,46 @@
+\documentclass[11pt,oneside,openany]{book}
+
+% -------------------------------------------------
+% Digital Communication: From First Principles to 6G
+% Overleaf starter project
+% Recommended compiler: pdfLaTeX
+% -------------------------------------------------
+
+\input{preamble}
+
+\title{\Huge\bfseries Digital Communication\\[0.5em]
+       \Large From First Principles to 6G}
+\author{Author Name}
+\date{Version 1.0 -- December 2026}
+
+\begin{document}
+
+\frontmatter
+\maketitle
+\input{frontmatter/preface}
+\tableofcontents
+\listoffigures
+\listoftables
+
+\mainmatter
+
+% PART I: Foundations
+\part{Understanding Information and Communication}
+\input{chapters/chapter01}
+
+% Add later chapters like this:
+% \input{chapters/chapter02}
+% \input{chapters/chapter03}
+
+% Further parts will be added as the project grows:
+% \part{Mathematical, Physical and Signal-Processing Foundations}
+% \part{Fundamentals of Digital Communication}
+% \part{Information Theory, Coding and Advanced Physical-Layer Systems}
+% \part{Wireless Communication and Real-World Networks}
+% \part{Beyond 5G: Advanced Research and 6G}
+
+\backmatter
+\bibliographystyle{plainnat}
+\bibliography{references/references}
+
+\end{document}
