@@ -1,0 +1,286 @@
+\chapter{The History and Evolution of Communication}
+\label{ch:history}
+
+\begin{prerequisites}
+Chapter~\ref{ch:what-is-communication}. No mathematics is needed.
+\end{prerequisites}
+
+\begin{learningobjectives}
+After studying this chapter you should be able to:
+\begin{enumerate}
+    \item Place the main milestones of communication technology in order and say what problem each one solved.
+    \item Explain the shift from visual signalling to electrical, radio, optical and packet-based communication.
+    \item Explain why the 1940s mark the start of the digital era, naming the three ideas that made it possible.
+    \item Describe the main features of each generation of mobile networks, 1G to 5G.
+    \item State the current (December 2026) status of 5G-Advanced and 6G, and say which parts are standards and which are still research.
+    \item Identify four recurring themes in the history of the subject.
+\end{enumerate}
+\end{learningobjectives}
+
+\section{Why Study History in an Engineering Book?}
+Every technique in this book was invented to solve a particular problem that
+earlier methods could not solve. Knowing the problem makes the solution
+easy to remember, and it also shows where today's solutions may break down.
+This chapter is a short tour. It is not a complete history: we pick out
+milestones that introduce an idea we will use later.
+
+\section{Before Electricity: Signalling by Sight and Sound}
+Long before electricity, people sent messages with drums, smoke, beacon fires
+and flags. These systems had a limited \emph{vocabulary} (a fire was lit or it was
+not) and relied on \emph{relays}: a chain of stations, each repeating the message to the next.
+Both ideas, a small alphabet and repeaters, are still central today.
+
+A major step came in France in the 1790s with Claude Chappe's \emph{optical telegraph}: towers carrying
+movable arms, each position of the arms standing for a symbol, with
+operators using telescopes to read the next tower. A line from Paris to Lille was operating by 1794.
+Messages could cross a country in minutes instead of days, but only in good
+weather and daylight, and at very low rates by modern standards.
+
+\section{The Electrical Age: Telegraph and Telephone}
+\subsection{The electrical telegraph}
+In the 1830s and 1840s several inventors, including Cooke and Wheatstone in Britain and Samuel Morse in the
+United States, built telegraphs that sent \emph{current pulses} along a wire.
+Morse's code assigns short and long pulses (dots and dashes) to letters, with the
+\emph{most frequent letters given the shortest codes}. Morse used the same
+principle that Huffman coding and modern compression use (Volume~5), well before anyone had a theory
+of information. A public demonstration between Washington and Baltimore took place in 1844.
+The telegraph is the first widely used \emph{digital} system, because it sent a
+sequence of discrete symbols \citep{standage1998}.
+
+\subsection{The telephone}
+Alexander Graham Bell's patent of 1876 covered a way to send \emph{speech}
+as a continuously varying electrical signal, an \emph{analog} signal. The
+telephone showed that people prefer natural speech to coded symbols, and for
+the next century the telephone network grew as an analog system.
+
+\section{Radio: Communication Without Wires}
+In 1865 James Clerk Maxwell published equations that predicted
+electromagnetic waves travelling at the speed of light \citep{maxwell1865}.
+In the late 1880s Heinrich Hertz generated and detected such waves in the laboratory. During the 1890s
+Guglielmo Marconi turned them into a practical wireless telegraph, and in
+December 1901 he reported receiving a signal across the Atlantic.
+
+In India, Jagadish Chandra Bose demonstrated in Kolkata in 1895 the
+transmission of very short-wavelength (millimetre) waves through walls and
+used them to ring a bell remotely. Historians still discuss how his work
+relates to Marconi's, but it is noteworthy that modern 5G and 6G research is
+returning to millimetre-wave frequencies.
+
+Two inventions turned radio into a broadcasting and communication technology:
+the vacuum-tube diode (Fleming, 1904) and the triode amplifier (De Forest, 1906).
+The amplifier solved a fundamental problem: signals get weaker with distance,
+and now they could be strengthened. By the 1920s commercial radio broadcasting had begun.
+
+\section{The Birth of the Digital Era (1920s--1960s)}
+\label{sec:digital-birth}
+
+Between 1928 and 1950 a small number of ideas, mostly from Bell Telephone Laboratories,
+laid the foundations of everything in this book.
+
+\begin{itemize}
+    \item \textbf{Nyquist (1928)} analysed how many separate pulses can be sent per second
+          through a channel of given bandwidth without them interfering \citep{nyquist1928},
+          and Hartley (1928) proposed that the amount of information be measured by
+          a logarithm \citep{hartley1928}.
+    \item \textbf{Pulse-code modulation (1937)}, invented by Alec Reeves, sent speech as
+          a stream of numbers, so that an analog signal could be carried as bits
+          (Volume~4).
+    \item \textbf{The transistor (1947)}, built by Bardeen, Brattain and Shockley, replaced
+          the vacuum tube with a small, cheap, reliable solid-state device. It
+          made digital electronics, and later the integrated circuit, possible.
+    \item \textbf{Shannon (1948)} published \emph{A Mathematical Theory of Communication}
+          \citep{shannon1948}. He defined information in bits, showed that every channel has a
+          maximum reliable rate (its \emph{capacity}), and proved that, with clever coding,
+          errors can be made as small as desired below that rate. Chapters~3 and~11 and Volumes~4
+          and~5 develop these ideas.
+    \item \textbf{Hamming (1950)} constructed the first practical error-correcting codes.
+\end{itemize}
+
+\begin{keyidea}
+Shannon's theory separated \emph{what the message is} from \emph{how it is carried}.
+Once any message is represented as bits, the same transmission and protection
+methods work for speech, text, pictures and data. This is why digital
+communication, rather than analog, became the common language of all systems.
+\end{keyidea}
+
+\section{Networks, Satellites and Fibre (1950s--1990s)}
+\begin{itemize}
+    \item \textbf{Satellites.} Sputnik (1957) showed that spacecraft could carry radio
+          equipment, and Telstar (1962) relayed television and telephone signals across the Atlantic.
+    \item \textbf{Digital telephony.} In the early 1960s the Bell System introduced
+          the T1 carrier, which multiplexed 24 digital voice channels onto one
+          \SI{1.544}{\mega\bit\per\second} line.
+    \item \textbf{Packet networks.} Instead of reserving a circuit for each call, data is
+          cut into \emph{packets} that share the network. The ARPANET carried its first
+          message in 1969. In 1974 Cerf and Kahn described the protocol design that became
+          TCP/IP \citep{cerf1974}, and ARPANET adopted TCP/IP on 1 January 1983.
+    \item \textbf{Optical fibre.} In 1966 Kao and Hockham argued that glass could carry
+          light over long distances if its impurities were removed \citep{kao1966}.
+          By 1970 researchers at Corning had made fibre with loss low enough for communication.
+          Kao shared the 2009 Nobel Prize in Physics for this work.
+    \item \textbf{The web.} Tim Berners-Lee proposed the World Wide Web in 1989.
+          Combined with fibre and packet networks, it made the Internet a mass
+          medium during the 1990s.
+\end{itemize}
+
+\begin{chemlens}
+Low-loss fibre is a purification story. Early glass absorbed so much light
+that a signal faded to nothing within metres. Removing trace impurities, a
+problem familiar to chemical engineers, reduced the loss by orders of magnitude.
+The same raw material (silica) became a communication medium once it was
+made pure enough.
+\end{chemlens}
+
+\section{Mobile Communication: 1G to 5G}
+\label{sec:mobile-generations}
+
+The mobile phone combines radio, digital electronics and networking.
+The first handheld mobile phone call was made in April 1973 by Martin Cooper of Motorola.
+Commercial cellular networks followed, and each decade has brought a new
+\emph{generation}, usually an entirely new radio design.
+
+\begin{table}[H]
+\centering
+\caption{Generations of cellular networks. Years are the approximate dates of
+first commercial launch. Details are given in Volume~8.}
+\label{tab:generations}
+\begin{tabularx}{\textwidth}{@{}l l Y Y@{}}
+\toprule
+Generation & First launch & Main technique & Typical service \\
+\midrule
+1G & Late 1970s--1980s & Analog frequency modulation, FDMA & Voice only \\
+2G (GSM) & 1991--92 & Digital voice, TDMA & Voice, SMS, slow data \\
+3G (UMTS/WCDMA) & 2001 & CDMA & Mobile internet, video calls \\
+4G (LTE) & 2009--10 & OFDM and MIMO, all-IP & Mobile broadband, streaming \\
+5G (NR) & 2018--19 & OFDM, massive MIMO, millimetre waves & Faster broadband, low latency, many devices \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Volume~8 treats each generation in detail. For now note three trends:
+digital replaced analog with 2G, the whole network moved to packets with 4G,
+and each generation used more bandwidth, more antennas and better codes to
+come closer to Shannon's limit.
+
+\section{A Timeline}
+\begin{figure}[H]
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}
+\draw[thick,-{Stealth[length=3mm]}] (-0.3,0) -- (17.5,0);
+% events drawn with the text above the axis and the year below it
+\foreach \x/\yr/\txt in {
+  0.6/1844/Electrical\\telegraph,
+  3.8/1901/Transatlantic\\radio,
+  7.0/1969/ARPANET,
+  10.2/1973/First handheld\\mobile call,
+  13.4/2019/5G\\launches}{
+  \draw[thick] (\x,-0.12) -- (\x,0.12);
+  \node[font=\small\bfseries,below=0.12cm] at (\x,0) {\yr};
+  \node[font=\scriptsize,align=center,above=0.3cm] at (\x,0) {\txt};
+}
+% events drawn with the text below the axis and the year above it
+\foreach \x/\yr/\txt in {
+  2.2/1876/Telephone,
+  5.4/1948/Shannon and\\transistor,
+  8.6/1970/Low-loss\\fibre,
+  11.8/1991/GSM\\(2G),
+  15.4/{$\sim$2030}/6G\\expected}{
+  \draw[thick] (\x,-0.12) -- (\x,0.12);
+  \node[font=\small\bfseries,above=0.12cm] at (\x,0) {\yr};
+  \node[font=\scriptsize,align=center,below=0.3cm] at (\x,0) {\txt};
+}
+\end{tikzpicture}}
+\caption{Selected milestones. Spacing is for readability and is \emph{not} to scale.}
+\label{fig:timeline}
+\end{figure}
+
+\section{Where Things Stand: 5G-Advanced and 6G}
+\label{sec:status}
+
+\begin{techstatus}
+\textbf{5G (NR):} commercially deployed worldwide, with both standalone and non-standalone
+networks.
+
+\textbf{5G-Advanced:} a published standardisation evolution of 5G. 3GPP Releases 18 and 19 are complete;
+Release~20 is the last 5G-only release and also carries the first studies of 6G \citep{threegpp2026}.
+
+\textbf{6G / IMT-2030:} \emph{under development; no 6G radio standard exists yet.}
+The ITU Radiocommunication Sector approved the IMT-2030 framework (Recommendation
+ITU-R M.2160) in November 2023 \citep{itu2160}. In 3GPP, 6G studies run in Release~20,
+and Release~21 is expected to contain the first normative 6G specifications.
+The Release~21 timeline was approved in June 2026, with approval of the 6G work item planned for
+March 2027, and commercial deployments are generally anticipated
+around 2030 \citep{threegpp2026}. Treat these dates as plans, not guarantees.
+\end{techstatus}
+
+The ITU framework names six usage scenarios for IMT-2030: immersive
+communication, hyper-reliable and low-latency communication, massive communication,
+ubiquitous connectivity, AI and communication, and integrated sensing and communication
+\citep{itu2160}. Volume~10 explains each of them.
+
+\section{Four Recurring Themes}
+\begin{enumerate}
+    \item \textbf{From analog to digital.} Speech began as an analog wave. Today almost everything
+          is converted to bits as early as possible.
+    \item \textbf{From wires to waves to light.} Each new medium opened a new range of
+          \emph{bandwidth}, the room available for information. Fibre
+          and millimetre waves are the latest examples.
+    \item \textbf{From circuits to packets.} Reserved connections gave way to shared networks.
+    \item \textbf{Theory leads, practice follows.} Maxwell predicted radio waves before Hertz
+          produced them, and Shannon proved in 1948 that near-perfect communication is possible
+          at rates below capacity. Practical codes that came close to that limit appeared only in the
+          1990s and 2000s. Today's 5G data channels use codes of this kind.
+\end{enumerate}
+
+\begin{chaptertakeaway}
+\begin{itemize}
+    \item Early systems used visual or electrical symbols over wires. The telegraph was an early digital system, the telephone an analog one.
+    \item Maxwell's theory, the vacuum tube and later the transistor made wireless communication and digital electronics practical.
+    \item The decisive step towards modern digital communication was Shannon's 1948 theory, with Nyquist, Hartley, pulse-code modulation and the transistor.
+    \item Packet networks, satellites and optical fibre built the global infrastructure.
+    \item Cellular networks have moved from analog voice (1G) to digital voice (2G) to mobile broadband (3G, 4G) to 5G.
+    \item As of December 2026, 5G and 5G-Advanced are real; 6G is a work in progress with standards expected from Release~21 and deployments around 2030.
+\end{itemize}
+\end{chaptertakeaway}
+
+\section*{Exercises}
+\addcontentsline{toc}{section}{Exercises}
+
+\exercise[Recall] Put these in chronological order: transistor, Telstar, telephone patent, optical telegraph,
+Shannon's paper, ARPANET.
+
+\exercise[Recall] Which problem did the vacuum-tube triode solve for radio and telephony?
+
+\exercise[Concept] Morse gave the letter \texttt{E} a single dot and the letter \texttt{Q} a long code. Explain the
+reasoning behind this, and say which later topic in this book it anticipates.
+
+\exercise[Concept] Why was the transistor essential for \emph{digital} communication, even though
+Shannon's theory did not mention it?
+
+\exercise[Calculation] The T1 line carries 24 voice channels at a total of \SI{1.544}{\mega\bit\per\second}. The
+voice samples use 8 bits each at 8000 samples per second. (a) What is the rate of one voice channel?
+(b) What is the total for 24 channels? (c) How much of \SI{1.544}{\mega\bit\per\second} is left over?
+
+\exercise[Reflection] Choose one technology from this chapter and explain what problem it solved and what
+new problem it created.
+
+\exercise[Research] Look up the 3GPP Release 21 timeline. Has it changed since June 2026? Cite the source
+and date of your finding. (Standards schedules change; this is why the book dates its statements.)
+
+\section*{Answers to Selected Exercises}
+\addcontentsline{toc}{section}{Answers to Selected Exercises}
+
+\textbf{2.1:} optical telegraph (1790s), telephone patent (1876), transistor (1947), Shannon's paper (1948),
+Telstar (1962), ARPANET (1969).
+
+\textbf{2.5:} (a) $8 \times 8000 = \SI{64000}{\bit\per\second}$. (b) $24 \times 64000 = \SI{1536000}{\bit\per\second}
+= \SI{1.536}{\mega\bit\per\second}$. (c) $1544000 - 1536000 = \SI{8000}{\bit\per\second}$, which T1 uses for
+framing (one framing bit per frame, 8000 frames per second).
+
+\section*{Further Reading}
+\addcontentsline{toc}{section}{Further Reading}
+\citet{standage1998} tells the story of the telegraph as the ``Victorian Internet'';
+\citet{gleick2011} follows information from drums to Shannon and beyond.
+The ITU and 3GPP websites hold the current status of IMT-2030 and 3GPP releases
+\citep{itu2160,threegpp2026}.

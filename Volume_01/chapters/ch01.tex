@@ -1,0 +1,451 @@
+\chapter{What Is Communication?}
+\label{ch:what-is-communication}
+
+\begin{prerequisites}
+None. If you can read a block diagram and add two numbers, you are ready.
+\end{prerequisites}
+
+\begin{learningobjectives}
+After studying this chapter you should be able to:
+\begin{enumerate}
+    \item Explain what communication is and why it needs a physical medium.
+    \item Name the five parts of Shannon's model of a communication system and the role of noise.
+    \item Explain how each part of the model has a counterpart in a chemical process plant, and where the analogy fails.
+    \item Distinguish message, data and signal at an introductory level.
+    \item Describe the extra blocks that a digital system adds to the basic model.
+    \item Distinguish simplex, half-duplex and full-duplex links, and point-to-point and broadcast links.
+    \item Trace a short text message from sender to receiver and explain how one flipped bit changes it.
+\end{enumerate}
+\end{learningobjectives}
+
+\section{Why Do We Need Communication?}
+Suppose a valve in one building must be closed because an operator in
+another building has seen a pressure alarm. The operator can shout, walk over,
+telephone, or send a command from a control computer. These methods look
+very different, but they share one purpose: \emph{a state of affairs at one
+place has to become known at another place}.
+
+Communication is the process that makes this possible whenever people or machines
+are separated by distance, by time, or by both. A letter bridges distance and
+time. A voice call bridges distance. A hard disk, read years later, bridges
+time. In this book we concentrate on bridging distance quickly, using
+electrical, optical and radio signals.
+
+\begin{keyidea}
+Communication does not move meaning. It moves something physical (a current,
+a light pulse, a radio wave) that has been arranged in a pattern the
+receiver can interpret.
+\end{keyidea}
+
+\section{A First Definition}
+\begin{definition}[Communication]
+\emph{Communication} is the process of conveying information from a
+\emph{source} to a \emph{destination} through a physical \emph{channel}.
+\end{definition}
+
+Five terms in this definition need to be understood:
+\begin{itemize}
+    \item \textbf{Source:} where the information originates, such as a person speaking,
+          a temperature sensor or a camera.
+    \item \textbf{Message:} the particular piece of information the source wants to convey
+          (``the tank temperature is $85^{\circ}\mathrm{C}$'').
+    \item \textbf{Signal:} the physical quantity (voltage, current, light intensity, radio wave)
+          that carries the message through the channel.
+    \item \textbf{Channel:} the physical medium the signal travels through: copper wire,
+          optical fibre, air or vacuum, or water.
+    \item \textbf{Destination:} the person or machine for whom the message is intended.
+\end{itemize}
+
+\section{A Communication System as a Process Plant}
+\label{sec:plant-analogy}
+
+A chemical engineer already knows how to think about a system in which
+something valuable is prepared, sent through a pipe that is imperfect, and
+recovered at the far end. The same picture fits communication.
+
+\begin{table}[H]
+\centering
+\caption{A communication system seen through a chemical-engineering lens.}
+\label{tab:plant-analogy}
+\begin{tabularx}{\textwidth}{@{}l Y Y@{}}
+\toprule
+Communication element & Process-plant counterpart & Where the analogy holds \\
+\midrule
+Information source & Feed stream & Both start the whole process. \\
+Transmitter & Pre-treatment or conditioning unit & Prepares the feed for the pipeline. \\
+Signal & Material flowing in the line & Both are what actually travels. \\
+Channel & Pipeline or transfer line & Introduces losses and delay. \\
+Attenuation & Pressure drop, leakage & The amount arriving is smaller. \\
+Noise and interference & Impurities, fouling, disturbances & Both contaminate what was sent. \\
+Receiver & Separation or purification unit & Recovers the useful part from the mixture. \\
+Destination & Customer or downstream process & Both consume the result. \\
+Signal-to-noise ratio & Product purity & A higher ratio is a cleaner product. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{chemlens}
+The analogy is useful, but it fails in three important places.
+\begin{enumerate}
+    \item \textbf{Conservation.} Mass is conserved; information is not. A message can be
+          copied many times and the original is not depleted.
+    \item \textbf{Recovery by processing.} A distillation column cannot return a stream to its
+          exact original composition, but a well-designed digital receiver can recover the
+          \emph{exact} message, bit for bit, even from a noisy signal. The reason, error-control
+          coding, is one of the main subjects of Volume~5.
+    \item \textbf{Limits.} Channels have a sharp, calculable limit on how much information they
+          can carry reliably (Shannon's capacity, Volume~4). There is no equivalent
+          ``flooding limit'' formula in a pipeline that is so clean and so universal.
+\end{enumerate}
+\end{chemlens}
+
+\section{The Basic Model of a Communication System}
+\label{sec:basic-model}
+
+\Cref{fig:basic-model} shows the model introduced by Claude Shannon in
+1948 \citep{shannon1948}, which is still the starting point of every
+textbook on the subject. It has five parts and one disturbance:
+an information source, a transmitter, a channel, a receiver and a destination,
+with noise acting on the channel.
+
+\begin{figure}[H]
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[node distance=1.35cm]
+\node[blkTx,minimum width=2.0cm] (src) {Information\\source};
+\node[blkTx,minimum width=2.0cm,right=of src] (tx) {Transmitter};
+\node[blkCh,minimum width=2.0cm,right=of tx] (ch) {Channel};
+\node[blkRx,minimum width=2.0cm,right=of ch] (rx) {Receiver};
+\node[blkRx,minimum width=2.0cm,right=of rx] (dst) {Destination};
+\draw[flow] (src) -- node[lab,above]{message} (tx);
+\draw[flow] (tx) -- node[lab,above]{signal} (ch);
+\draw[flow] (ch) -- node[lab,above]{received\\signal} (rx);
+\draw[flow] (rx) -- node[lab,above]{estimate of\\message} (dst);
+\node[draw,dashed,rounded corners=2pt,font=\small,align=center,
+      below=0.9cm of ch,fill=red!5,draw=red!50!black] (noise) {Noise and\\interference};
+\draw[flow,red!50!black] (noise) -- (ch);
+\end{tikzpicture}}
+\caption{Shannon's model of a communication system. The receiver can only
+produce an \emph{estimate} of the message, because noise alters the signal.}
+\label{fig:basic-model}
+\end{figure}
+
+\subsection{Information source}
+The source produces the message. It may be a person, a pressure transmitter,
+a camera or a computer program. The message may be a sound wave, a number, a
+picture or a command.
+
+\subsection{Transmitter}
+The transmitter converts the message into a signal that suits the channel.
+For a microphone and a radio transmitter this means converting sound to an
+electrical signal and then to a radio wave. In a digital system the
+transmitter does much more, as \cref{sec:digital-system} explains.
+
+\subsection{Channel}
+The channel is the physical path. Different channels have different
+weaknesses: copper loses signal strength with distance, fibre has very low loss
+but is expensive to lay, radio waves fade and reflect, and underwater
+channels allow only low-frequency sound. A channel always \emph{distorts} and
+\emph{weakens} the signal and adds \emph{noise}.
+
+\subsection{Receiver}
+The receiver observes the received signal and produces an \emph{estimate} of
+the transmitted message. The word ``estimate'' matters: the receiver
+does not know what was sent, only what arrived, and noise means that
+different transmitted messages can produce nearly the same received signal.
+
+\subsection{Destination}
+The destination uses the recovered message. It may be a listener, a control
+system, or a file on a computer.
+
+\subsection{Noise and interference}
+\emph{Noise} is unwanted random disturbance, such as the thermal motion of
+electrons in a wire. \emph{Interference} is unwanted signal from another
+source, such as another radio transmitter on the same frequency.
+Both reduce the quality of the received signal. Their effects are studied in
+Chapter~23 and in Volumes~4 and~7.
+
+\section{Message, Data and Signal}
+\label{sec:message-data-signal}
+
+Three words are easy to confuse. They describe the same thing at three
+different levels.
+
+\begin{table}[H]
+\centering
+\caption{Three levels of description of the same communication.}
+\label{tab:message-data-signal}
+\begin{tabularx}{\textwidth}{@{}l Y Y@{}}
+\toprule
+Level & What it is & Example \\
+\midrule
+Message & What the source wants the destination to know. & ``The tank is full.'' \\
+Data & A symbolic representation of the message, agreed by both ends. & The characters \texttt{FULL}, or the bits \texttt{01000110 01010101 01001100 01001100}. \\
+Signal & The physical quantity that carries the data. & A sequence of voltage pulses on a wire. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The transmitter moves from message to data to signal. The receiver moves back
+in the opposite direction. Chapter~4 develops these ideas carefully.
+
+\section{The Digital Communication System}
+\label{sec:digital-system}
+
+In a \emph{digital} communication system the message is first turned into
+a sequence of \emph{bits}, symbols that can take only two values, 0 and 1
+(Chapter~5). This costs some effort but brings two large benefits that we
+shall meet in \cref{sec:why-digital}. The transmitter and receiver of
+\cref{fig:basic-model} then split into several smaller blocks, shown in
+\cref{fig:digital-system}.
+
+\begin{figure}[H]
+\centering
+\resizebox{0.97\linewidth}{!}{%
+\begin{tikzpicture}
+% transmit row
+\node[blkTx] (src) at (0,0)   {Information\\source};
+\node[blkTx] (se)  at (4.2,0) {Source\\encoder};
+\node[blkTx] (ce)  at (8.4,0) {Channel\\encoder};
+\node[blkTx] (mod) at (12.6,0) {Modulator};
+% channel
+\node[blkCh,minimum width=3.0cm] (ch) at (12.6,-2.1) {Channel};
+\node[draw,dashed,rounded corners=2pt,font=\small,fill=red!5,draw=red!50!black,
+      align=center] (noise) at (16.4,-2.1) {Noise,\\interference};
+% receive row
+\node[blkRx] (dem) at (12.6,-4.2) {Demodulator};
+\node[blkRx] (cd)  at (8.4,-4.2) {Channel\\decoder};
+\node[blkRx] (sd)  at (4.2,-4.2) {Source\\decoder};
+\node[blkRx] (dst) at (0,-4.2)   {Destination};
+
+\draw[flow] (src) -- node[lab,above]{message} (se);
+\draw[flow] (se) -- node[lab,above]{bits} (ce);
+\draw[flow] (ce) -- node[lab,above]{coded bits} (mod);
+\draw[flow] (mod) -- node[lab,right]{signal} (ch);
+\draw[flow] (ch) -- node[lab,right]{received signal} (dem);
+\draw[flow,red!50!black] (noise) -- (ch);
+\draw[flow] (dem) -- node[lab,above]{received bits} (cd);
+\draw[flow] (cd) -- node[lab,above]{decoded bits} (sd);
+\draw[flow] (sd) -- node[lab,above]{estimate} (dst);
+
+% braces labelling transmitter and receiver
+\draw[decorate,decoration={brace,amplitude=5pt,raise=6pt},thick]
+     (13.9,0.9) -- (-1.2,0.9) node[midway,above=10pt,font=\small\bfseries]{Transmitter};
+\draw[decorate,decoration={brace,amplitude=5pt,mirror,raise=6pt},thick]
+     (13.9,-5.1) -- (-1.2,-5.1) node[midway,below=10pt,font=\small\bfseries]{Receiver};
+\end{tikzpicture}}
+\caption{A digital communication system. Each block at the receiver reverses the
+operation of the block at the same level on the transmit side.}
+\label{fig:digital-system}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{What each block of a digital system does, and where it is studied.}
+\label{tab:block-roles}
+\begin{tabularx}{\textwidth}{@{}l Y l@{}}
+\toprule
+Block & Job & Studied in \\
+\midrule
+Source encoder & Represents the message as bits, removing needless repetition (compression). & Vol.~1, Vol.~5 \\
+Channel encoder & Adds carefully designed redundancy so the receiver can detect and correct errors. & Vol.~5 \\
+Modulator & Converts bits into a physical waveform suited to the channel. & Vol.~4 \\
+Channel & Carries the waveform, with loss, distortion and noise. & Vol.~7 \\
+Demodulator & Turns the received waveform back into bits (some of which may be wrong). & Vol.~4 \\
+Channel decoder & Uses the redundancy to correct errors. & Vol.~5 \\
+Source decoder & Rebuilds the message from the bits. & Vol.~1, Vol.~5 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+You do not need to understand any of these blocks yet. The point of this
+chapter is the \emph{map}. Every later chapter zooms in on one block of
+\cref{fig:digital-system}.
+
+\section{Why Digital?}
+\label{sec:why-digital}
+
+Older systems were \emph{analog}: the signal was a continuously varying
+copy of the message, as in a vinyl record or an AM radio. Digital systems
+send a sequence of bits. Two properties explain why digital systems took over.
+
+\paragraph{Regeneration.} An analog signal accumulates noise at every stage:
+a copy of a copy of a copy gets steadily worse. A digital signal
+can be \emph{regenerated}. If the receiver only has to decide between two
+values, 0 and 1, then small distortions can be removed completely at each repeater.
+
+\paragraph{One language for everything.} Speech, text, pictures, video and
+sensor readings all become bits. The same channel, the same equipment
+and the same network can carry all of them, and the same error-protection and
+encryption methods apply to all of them.
+
+Chapter~13 returns to this comparison in detail.
+
+\section{Types of Links}
+\label{sec:links}
+
+\subsection{By direction}
+\begin{itemize}
+    \item \textbf{Simplex:} information flows in one direction only, as in broadcast radio.
+    \item \textbf{Half-duplex:} both directions are possible but not at the same time, as in a
+          walkie-talkie (``over'').
+    \item \textbf{Full-duplex:} both directions at the same time, as in a telephone call.
+\end{itemize}
+
+\subsection{By number of receivers}
+\begin{itemize}
+    \item \textbf{Point-to-point:} one transmitter, one receiver, as in a fibre between two buildings.
+    \item \textbf{Broadcast:} one transmitter, many receivers, as in television.
+    \item \textbf{Multi-point or network:} many transmitters and receivers sharing resources, as in Wi-Fi or a mobile network.
+\end{itemize}
+
+\subsection{By medium}
+\begin{itemize}
+    \item \textbf{Wired:} signal guided by copper cable (Ethernet, telephone line).
+    \item \textbf{Optical fibre:} light guided by a glass fibre.
+    \item \textbf{Wireless:} electromagnetic waves through air or space (Wi-Fi, mobile networks, satellites).
+    \item \textbf{Acoustic:} sound waves, important underwater.
+\end{itemize}
+
+\begin{chemlens}
+A modern plant already contains several of these links. A transmitter measures
+a pressure and sends it to the control room as an analog \SIrange{4}{20}{\milli\ampere}
+current loop, while digital protocols running over the same wiring or over
+radio carry diagnostics and configuration. When you read about wired, wireless, analog and
+digital links in this book, you can picture the instrumentation in a plant.
+\end{chemlens}
+
+\section{A Worked Example: Sending ``HI''}
+\label{sec:hi-example}
+
+\begin{workedexample}[One message, from source to destination]
+Alice wants to send the word \texttt{HI} to Bob through a digital link.
+
+\textbf{Step 1: message.} The message is the two-letter word \texttt{HI}.
+
+\textbf{Step 2: data.} The two ends agree on a character code. In the widely used
+ASCII code (Chapter~10) the letter \texttt{H} is the number 72 and \texttt{I} is the number 73.
+Written as eight-bit binary numbers (Chapter~6):
+\begin{align*}
+72  &= 64 + 8 = 2^6 + 2^3 \;\Rightarrow\; \texttt{01001000},\\
+73  &= 64 + 8 + 1 = 2^6 + 2^3 + 2^0 \;\Rightarrow\; \texttt{01001001}.
+\end{align*}
+The data is therefore the 16-bit sequence \texttt{01001000\,01001001}.
+
+\textbf{Step 3: signal.} The modulator turns each bit into a short physical pulse.
+Suppose the link sends $\Rb = \SI{1000}{\bit\per\second}$. Then
+\[
+  \text{time to send 16 bits} = \frac{16\ \text{bits}}{1000\ \text{bit/s}} = 0.016\ \text{s} = \SI{16}{\milli\second}.
+\]
+
+\textbf{Step 4: channel.} The pulses travel along the channel, where they are
+weakened, and noise is added.
+
+\textbf{Step 5: receiver.} The demodulator decides for each pulse whether it
+represents 0 or 1. Suppose that noise is strong enough to flip the third bit of
+the first byte. The received bits are \texttt{01101000 01001001}.
+
+\textbf{Step 6: destination.} The first byte is now
+$0110\,1000_2 = 64 + 32 + 8 = 104$, which is the character \texttt{h}. Bob reads
+``\texttt{hI}'', not ``\texttt{HI}''.
+\end{workedexample}
+
+\begin{sanitycheck}
+\emph{Second method for Step 2.} Convert back: $0\cdot128 + 1\cdot64 + 0\cdot32 + 0\cdot16 + 1\cdot8
++ 0\cdot4 + 0\cdot2 + 0\cdot1 = 72$, and $72 \to \texttt{H}$ in the ASCII table. \emph{Agreed.}
+For the bit flip: only the 32s place changed from $0$ to $1$, so the number
+rose by $32$, from $72$ to $104$. \emph{Agreed.}
+\end{sanitycheck}
+
+One flipped bit changed one letter. In a bank transfer or a control command
+the equivalent error could be costly, which is why
+error-detecting and error-correcting codes (Volume~5) are used in every digital system.
+
+\begin{commonmistake}
+Do not assume a receiver ``knows'' when it has made an error. A single
+bit error produces another perfectly valid message (\texttt{hI}). Error
+detection is possible only if the transmitter has added redundancy that
+makes some received patterns invalid.
+\end{commonmistake}
+
+\section{What Makes a Communication System Good?}
+\label{sec:performance}
+
+Several measures of performance will appear throughout the book. We name them
+now and define them precisely in Chapters~21 and~22.
+\begin{itemize}
+    \item \textbf{Rate:} how many bits per second are delivered.
+    \item \textbf{Reliability:} how often bits are received incorrectly.
+    \item \textbf{Delay (latency):} how long a message takes to arrive.
+    \item \textbf{Bandwidth and power:} how much spectrum and energy the system consumes.
+    \item \textbf{Cost and complexity.}
+\end{itemize}
+These goals conflict. Raising the rate usually raises the error rate, and
+reducing the error rate costs power, bandwidth, delay or complexity. Much of
+this book is about understanding these trade-offs precisely.
+
+\begin{chaptertakeaway}
+\begin{itemize}
+    \item Communication conveys information from a source to a destination by sending a
+          physical signal through a channel.
+    \item Shannon's model has five parts (source, transmitter, channel, receiver, destination)
+          plus noise acting on the channel.
+    \item A communication system resembles a process plant, but information can be copied
+          and, with coding, recovered exactly.
+    \item Message, data and signal are three levels of description of the same communication.
+    \item A digital system splits the transmitter and receiver into source coding, channel
+          coding and modulation blocks, and their inverses.
+    \item Digital signals can be regenerated, and all kinds of information share one
+          representation: bits.
+    \item The receiver only produces an \emph{estimate}. One bit error can change the message.
+\end{itemize}
+\end{chaptertakeaway}
+
+\section*{Exercises}
+\addcontentsline{toc}{section}{Exercises}
+
+\exercise[Warm-up] Define \emph{communication} in your own words. Identify the source, transmitter,
+channel, receiver and destination in a mobile-phone call.
+
+\exercise[Warm-up] Classify each as simplex, half-duplex or full-duplex: (a) FM radio, (b) walkie-talkie,
+(c) video call, (d) a TV remote control.
+
+\exercise[Concept] Extend \cref{tab:plant-analogy} by adding two more rows of your own. Then state one
+property of information that has no counterpart in a material stream.
+
+\exercise[Concept] Explain in two sentences why a digital signal can be regenerated but an analog one cannot.
+
+\exercise[Calculation] Write the word \texttt{OK} as ASCII bits. (\texttt{O} is 79 and \texttt{K} is 75.)
+How long does it take to send at $\SI{2400}{\bit\per\second}$?
+
+\exercise[Calculation] In the received data \texttt{01001000 01001001}, which single bit flips would turn
+\texttt{HI} into another valid letter pair? Give three examples with the new characters.
+(\texttt{A} is 65 and \texttt{Z} is 90; letters are 65--90 for upper case and 97--122 for lower case.)
+
+\exercise[Design] A plant sensor reports a temperature once per second as a 16-bit number.
+How many bits per second must the link carry for 200 sensors? Does a \SI{9600}{\bit\per\second} link suffice?
+
+\exercise[Reflection] Name a situation where an analog signal is still preferable to a digital one,
+and say why.
+
+\section*{Answers to Selected Exercises}
+\addcontentsline{toc}{section}{Answers to Selected Exercises}
+
+\textbf{1.2:} (a) simplex, (b) half-duplex, (c) full-duplex, (d) simplex.
+
+\textbf{1.5:} $79 = 64+8+4+2+1 \Rightarrow \texttt{01001111}$; $75 = 64+8+2+1 \Rightarrow \texttt{01001011}$.
+There are $16$ bits, so the time is $16/2400 = 6.67\ \mathrm{ms}$ (to three significant figures).
+
+\textbf{1.6:} Flipping the third bit of byte 1 gives $104 \to \texttt{h}$, so \texttt{hI}. Flipping the last
+bit of byte 1 gives $01001001 = 73 \to \texttt{I}$, so \texttt{II}. Flipping the last bit of byte 2 gives
+$01001000 = 72 \to \texttt{H}$, so \texttt{HH}. (Not every flip gives a letter: flipping the second bit of
+byte 2 gives $00001001 = 9$, which is the tab control character.)
+
+\textbf{1.7:} $200 \times 16 = 3200$ bit/s. Yes, a \SI{9600}{\bit\per\second} link suffices on raw data, leaving
+$9600 - 3200 = 6400$ bit/s for addressing, error protection and other overhead.
+
+\section*{Further Reading}
+\addcontentsline{toc}{section}{Further Reading}
+Shannon's original paper \citep{shannon1948} is readable by a motivated beginner in
+its opening sections. For the history and the big picture, see \citet{gleick2011}.
+Standard textbook treatments are \citet{haykin2001} and \citet{proakis2007}.
