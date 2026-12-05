@@ -16,11 +16,11 @@ Master file: `main.tex` · Chapter list: `chapters/chapters.tex`
 | 8 | Binary Arithmetic and Logic | Draft |
 | 9 | How Computers Represent Information | Draft |
 | 10 | Text Representation: ASCII and Unicode | Draft |
-| 11 | Representing Images and Graphics | Planned |
-| 12 | Representing Audio and Video | Planned |
-| 13 | Analog vs Digital Information | Planned |
-| 14 | What Is a Signal? | Planned |
-| 15 | Electrical, Optical and Electromagnetic Signals | Planned |
+| 11 | Representing Images and Graphics | Draft |
+| 12 | Representing Audio and Video | Draft |
+| 13 | Analog vs Digital Information | Draft |
+| 14 | What Is a Signal? | Draft |
+| 15 | Electrical, Optical and Electromagnetic Signals | Draft |
 | 16 | What Is a Communication System? | Planned |
 | 17 | Transmitter, Channel and Receiver | Planned |
 | 18 | Wired vs Wireless Communication | Planned |

@@ -1,0 +1,275 @@
+\chapter{Representing Images and Graphics}
+\label{ch:images}
+
+\begin{prerequisites}
+Chapter~\ref{ch:binary-number-system} (binary numbers), Chapter~\ref{ch:number-systems-oct-hex} (hexadecimal) and Chapter~\ref{ch:representation} (a bit pattern has meaning only through a format).
+\end{prerequisites}
+
+\begin{learningobjectives}
+After studying this chapter you should be able to:
+\begin{enumerate}
+    \item Explain how a picture is turned into a grid of numbers called \emph{pixels}.
+    \item Store a black-and-white bitmap as bytes, and read it back.
+    \item Describe grey levels, bit depth and the RGB colour model, and relate them to the number of bits per pixel.
+    \item Derive and use the formula for the raw size of an image.
+    \item Compute how long a raw image takes to send over a link of given bit rate.
+    \item Explain what is lost when the bit depth is reduced.
+    \item Distinguish raster images from vector graphics.
+\end{enumerate}
+\end{learningobjectives}
+
+\section{From a Picture to Numbers}
+\label{sec:picture-to-numbers}
+
+A photograph is a pattern of light that varies smoothly from place to place. A communication system, however, carries bits. To send a picture we must first describe it with numbers.
+The method is the same one that Chapter~\ref{ch:data-messages-symbols-signals} applied to messages in general: measure, then write the measurements as symbols.
+
+The picture is divided into a rectangular grid of small squares. Each square is a \emph{pixel} (``picture element''). For each pixel we measure how bright it is (and, for colour, how much red, green and blue it contains) and record the result as a number.
+The picture is then simply a table of numbers, $W$ columns wide and $H$ rows high. The values $W$ and $H$ give the \emph{resolution}, for example $1920\times1080$.
+
+\begin{chemlens}
+A 96-well plate reader measures the absorbance of the liquid in each well and reports a table of $8$ rows and $12$ columns of numbers. That table \emph{is} a very low-resolution image: $96$ pixels, each holding one measurement.
+A camera does the same job with millions of tiny light sensors instead of $96$ wells.
+\end{chemlens}
+
+\section{Black-and-White Bitmaps}
+\label{sec:bitmap}
+
+The simplest image has only two kinds of pixel, black and white, so one bit per pixel is enough: $1$ for black, $0$ for white. Take an image $8$ pixels wide. Each row is exactly $8$ bits, which is one byte. \Cref{fig:bitmap} shows the letter \texttt{A} drawn on an $8\times8$ grid.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=0.7cm,y=0.7cm]
+\foreach \row [count=\y from 0] in {{0,0,0,1,1,0,0,0},{0,0,1,0,0,1,0,0},{0,1,0,0,0,0,1,0},{0,1,0,0,0,0,1,0},
+                                    {0,1,1,1,1,1,1,0},{0,1,0,0,0,0,1,0},{0,1,0,0,0,0,1,0},{0,0,0,0,0,0,0,0}}{
+  \foreach \c [count=\x from 0] in \row{
+    \ifnum\c=1 \fill[black] (\x,-\y) rectangle (\x+1,-\y-1);\fi
+    \draw[gray!50,thin] (\x,-\y) rectangle (\x+1,-\y-1);
+  }
+}
+\foreach \h [count=\y from 0] in {18,24,42,42,7E,42,42,00}{
+  \node[font=\small\ttfamily,right] at (8.3,-\y-0.5) {0x\h};
+}
+\node[font=\scriptsize,above] at (4,0.1) {8 pixels = 8 bits = 1 byte per row};
+\end{tikzpicture}
+\caption{An $8\times8$ bitmap of the letter \texttt{A}. Each row is one byte, written in hexadecimal on the right. The whole image is $8$ bytes $=64$ bits.}
+\label{fig:bitmap}
+\end{figure}
+
+\begin{workedexample}[Reading one row of the bitmap]
+The fifth row is \texttt{.\#\#\#\#\#\#.}, which means the bits $01111110$. Group them in fours (Chapter~\ref{ch:number-systems-oct-hex}): $0111 = 7$ and $1110 = \mathrm{E}$, so the row is \texttt{0x7E}.
+The third row is \texttt{.\#....\#.} $=01000010 = \texttt{0x42}$. The eight bytes \texttt{18 24 42 42 7E 42 42 00} are the complete image.
+\end{workedexample}
+
+\begin{sanitycheck}
+The picture has $18$ black pixels. Counting the ones in the eight bytes, $2+2+2+2+6+2+2+0 = 18$. \emph{Agreed.} The lab program in \cref{sec:lab11} gives the same count.
+\end{sanitycheck}
+
+\section{Grey Levels and Bit Depth}
+\label{sec:grey}
+
+To show shades of grey, each pixel stores a number measuring brightness. The number of bits used for each pixel is the \emph{bit depth} $b$. With $b$ bits there are $2^b$ possible \emph{grey levels}, from $0$ (black) up to $2^b-1$ (white).
+The commonest choice is $b=8$, giving $256$ levels, which the eye finds smooth.
+
+\section{Colour: The RGB Model}
+\label{sec:rgb}
+
+The human eye has three kinds of colour-sensitive cell, and almost any colour can be matched by mixing red, green and blue light in suitable amounts. Screens and cameras therefore describe each pixel by three numbers: the amounts of \textbf{R}ed, \textbf{G}reen and \textbf{B}lue.
+If each amount takes one byte, a pixel needs $3\times8 = 24$ bits (``24-bit colour'') and can show $2^{24} = 16\,777\,216$ different colours.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,>=stealth,
+  box/.style={draw,minimum width=2.4cm,minimum height=0.8cm,font=\small}]
+\node[box,fill=red!15]   (r) at (0,0)   {R $=255$};
+\node[box,fill=green!15] (g) at (3,0)   {G $=128$};
+\node[box,fill=blue!15]  (b) at (6,0)   {B $=0$};
+\node[font=\ttfamily\small] at (0,-1.1) {FF};
+\node[font=\ttfamily\small] at (3,-1.1) {80};
+\node[font=\ttfamily\small] at (6,-1.1) {00};
+\node[font=\ttfamily\scriptsize] at (0,-1.6) {11111111};
+\node[font=\ttfamily\scriptsize] at (3,-1.6) {10000000};
+\node[font=\ttfamily\scriptsize] at (6,-1.6) {00000000};
+\draw[->] (r.south) -- (0,-0.85); \draw[->] (g.south) -- (3,-0.85); \draw[->] (b.south) -- (6,-0.85);
+\node[draw,fill=orange!70,minimum size=0.9cm] at (8.6,0) {};
+\node[font=\small,right] at (9.2,0) {orange};
+\node[font=\small,right] at (8.0,-1.1) {\texttt{\#FF8000}};
+\end{tikzpicture}
+\caption{One orange pixel as three bytes. Written in hexadecimal and joined, the bytes give the web colour \texttt{\#FF8000} of Chapter~\ref{ch:number-systems-oct-hex}. The pixel costs $24$ bits.}
+\label{fig:rgb-pixel}
+\end{figure}
+
+\paragraph{From colour to grey.} A grey value can be computed from the three colour values by a weighted sum. The weights reflect how bright each colour looks to the eye; a standard choice from broadcast television \citep{itubt601} is
+\begin{equation}
+  Y = 0.299\,R + 0.587\,G + 0.114\,B .
+  \label{eq:luma}
+\end{equation}
+The weights add to $1$, so a pixel with $R=G=B=v$ gives $Y=v$: grey stays grey. Green gets the largest weight because the eye is most sensitive to it.
+
+\begin{workedexample}[Grey value of the orange pixel]
+For $(R,G,B) = (255,128,0)$: $Y = 0.299\times255 + 0.587\times128 + 0 = 76.245 + 75.136 = 151.381$, which rounds to $151$.
+\end{workedexample}
+
+\section{How Big Is an Image?}
+\label{sec:image-size}
+
+\paragraph{Derivation.} An image has $W\times H$ pixels and each pixel needs $b$ bits, so the total number of bits is $W\,H\,b$. Dividing by $8$ gives bytes.
+
+\begin{keyresult}
+\textbf{Raw (uncompressed) image size:}
+\begin{equation}
+  S_{\text{bits}} = W\,H\,b, \qquad S_{\text{bytes}} = \frac{W\,H\,b}{8} .
+  \label{eq:image-size}
+\end{equation}
+\end{keyresult}
+
+Sizes in bytes are often quoted in \emph{mebibytes}, $1\ \mathrm{MiB} = 2^{20} = 1\,048\,576$ bytes, to avoid confusion with $10^6$ bytes \citep{iec80000}.
+
+\begin{table}[H]
+\centering
+\caption{Raw sizes of some images from \cref{eq:image-size}.}
+\label{tab:image-sizes}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Image & Pixels & Bytes & MiB \\
+\midrule
+$8\times8$, 1 bit            & 64         & 8          & 0.00 \\
+$1920\times1080$, 8-bit grey & 2\,073\,600 & 2\,073\,600 & 1.98 \\
+$1920\times1080$, 24-bit RGB & 2\,073\,600 & 6\,220\,800 & 5.93 \\
+$4000\times3000$, 24-bit RGB & 12\,000\,000 & 36\,000\,000 & 34.33 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{sanitycheck}
+$1920\times1080 = 2\,073\,600$, and $2\,073\,600\times24/8 = 2\,073\,600\times3 = 6\,220\,800$ bytes. In MiB: $6\,220\,800/1\,048\,576 = 5.93$. \emph{Agreed.} A full-colour image takes exactly three times the grey version, as it has three bytes per pixel instead of one.
+\end{sanitycheck}
+
+\paragraph{Time to send an image.} If a link carries $R$ bits per second, sending $S_{\text{bits}}$ bits takes $t = S_{\text{bits}}/R$. The raw $1920\times1080$ colour image has $49\,766\,400$ bits. At $10\ \mathrm{Mbit/s}$ this takes $49\,766\,400/(10\times10^6) = 4.98$~s, and at $1\ \mathrm{Gbit/s}$ about $0.05$~s.
+This is why compression (Volume~5) matters so much: a raw photograph is large.
+
+\section{Trading Bits Against Quality}
+\label{sec:depth-quality}
+
+Fewer bits per pixel make a smaller image, but each pixel is then only an approximation. If we keep only the top $k$ bits of an $8$-bit grey value, we divide the range $0$ to $255$ into $2^k$ steps and replace every value by the step it falls in.
+Take the grey value $200$ and rebuild it from $k$ bits:
+\begin{center}
+\begin{tabular}{@{}rrrr@{}}
+\toprule
+Bits $k$ & Code & Rebuilt value & Error \\
+\midrule
+8 & 200 & 200 & 0 \\
+4 & 12  & 204 & 4 \\
+2 & 3   & 255 & 55 \\
+1 & 1   & 255 & 55 \\
+\bottomrule
+\end{tabular}
+\end{center}
+The error grows quickly as bits are removed, and a smooth shade changes into visible bands. This is a first example of \emph{quantisation}, treated properly in Chapter~\ref{ch:analog-digital} and in Volume~4.
+(The $2$-bit and $1$-bit errors are large partly because the simple method keeps the top bits and discards the rest; rounding to the nearest level would do somewhat better.)
+
+\section{Palettes, Raster and Vector Graphics}
+\label{sec:raster-vector}
+
+\paragraph{Palette images.} If an image uses only a few colours, each pixel can store a short \emph{index} into a table (a \emph{palette}) of the colours. A $256$-colour palette needs one byte per pixel plus $3\times256 = 768$ bytes for the table, so a $1920\times1080$ palette image takes $2\,073\,600+768 = 2\,074\,368$ bytes, a third of the full-colour size.
+
+\paragraph{Raster versus vector.} Everything so far is a \emph{raster} image: a grid of pixels. Enlarging it shows the squares. A \emph{vector} graphic instead stores a list of shapes with numbers: for a line, the coordinates of its two ends, its thickness and its colour.
+A circle needs only its centre and radius. A vector drawing can be drawn at any size without blocks, and is very compact for diagrams and logos, such as a process flow diagram. Photographs, by contrast, have no short geometric description and are stored as rasters.
+
+\begin{commonmistake}
+Confusing the \emph{number of pixels} with the \emph{size in bytes}. A $1920\times1080$ image has the same number of pixels whether it is grey or colour, but the colour image has three times as many bytes. Always include the bit depth.
+\end{commonmistake}
+
+\section{A Short Computer Lab}
+\label{sec:lab11}
+
+\lstinputlisting[caption={Bitmaps, image sizes and bit depth.},label={lst:images}]{code/ch11_images.py}
+
+Expected output:
+\begin{lstlisting}[language={},numbers=none,frame=single]
+Bitmap of the letter A (1 = black):
+  ...##...   0x18
+  ..#..#..   0x24
+  .#....#.   0x42
+  .#....#.   0x42
+  .######.   0x7E
+  .#....#.   0x42
+  .#....#.   0x42
+  ........   0x00
+size: 8 bytes = 64 bits
+black pixels: 18
+8x8 1-bit              pixels =         64  bytes =           8  MiB =     0.00
+1920x1080 grey 8-bit   pixels =  2,073,600  bytes =   2,073,600  MiB =     1.98
+1920x1080 RGB 24-bit   pixels =  2,073,600  bytes =   6,220,800  MiB =     5.93
+4000x3000 RGB 24-bit   pixels = 12,000,000  bytes =  36,000,000  MiB =    34.33
+24-bit colours: 16777216   grey levels at 8 bits: 256
+RGB (255,128,0) -> #FF8000
+grey = 151.381 -> 151
+8 bit(s): code 200 of 255, rebuilt grey 200, error   0
+4 bit(s): code  12 of  15, rebuilt grey 204, error   4
+2 bit(s): code   3 of   3, rebuilt grey 255, error  55
+1 bit(s): code   1 of   1, rebuilt grey 255, error  55
+palette image bytes (plus 768-byte palette): 2074368
+\end{lstlisting}
+
+\begin{chaptertakeaway}
+\begin{itemize}
+    \item An image is a grid of $W\times H$ pixels, each described by numbers. A black-and-white image needs $1$ bit per pixel; grey images use $b$ bits for $2^b$ levels; colour images use three numbers, usually $24$ bits per pixel.
+    \item Raw size $=W\,H\,b/8$ bytes. A $1920\times1080$ 24-bit image is $6\,220\,800$ bytes.
+    \item Sending time $=$ number of bits $/$ bit rate.
+    \item Fewer bits per pixel save space but add quantisation error.
+    \item Raster images store pixels; vector graphics store shapes as numbers.
+\end{itemize}
+\end{chaptertakeaway}
+
+\section*{Exercises}
+\addcontentsline{toc}{section}{Exercises}
+
+\exercise[Warm-up] Write the bitmap row \texttt{.\#\#\#\#\#\#.} and the row \texttt{\#......\#} as binary and as hexadecimal bytes.
+
+\exercise[Calculation] Find the raw size in bytes of a $640\times480$ image with (a) $8$-bit grey, (b) $24$-bit colour.
+
+\exercise[Calculation] How many bits per pixel are needed for $65\,536$ colours? for $256$ colours?
+
+\exercise[Calculation] What are the $(R,G,B)$ values in decimal of the colour \texttt{\#00FF80}?
+
+\exercise[Calculation] Using \cref{eq:luma}, find the grey value of $(100,100,100)$ and of pure green $(0,255,0)$.
+
+\exercise[Calculation] How long does a raw $4000\times3000$, $24$-bit image take to send at $20\ \mathrm{Mbit/s}$?
+
+\exercise[Calculation] Reduce the grey value $200$ to $3$ bits by keeping the top three bits. Give the code, the rebuilt value (code $\times255/7$, rounded down) and the error.
+
+\exercise[Calculation] A plate reader gives $8\times12$ readings of $16$ bits each. How many bytes is one plate?
+
+\exercise[Concept] Why does zooming far into a photograph show squares, while zooming into a logo drawn as a vector does not?
+
+\exercise[Concept] Why is a full-colour image exactly three times the size of the grey image with the same resolution?
+
+\exercise[Lab] Extend the program to draw your own $8\times8$ letter, print its eight hexadecimal bytes, and flip it upside down by reversing the row order.
+
+\section*{Answers to Selected Exercises}
+\addcontentsline{toc}{section}{Answers to Selected Exercises}
+
+\textbf{11.1:} \texttt{.\#\#\#\#\#\#.} $=01111110=\texttt{0x7E}$. \texttt{\#......\#} $=10000001=\texttt{0x81}$.
+
+\textbf{11.2:} $640\times480 = 307\,200$ pixels. (a) $307\,200$ bytes. (b) $307\,200\times3 = 921\,600$ bytes.
+
+\textbf{11.3:} $2^{16} = 65\,536$, so $16$ bits. $2^8 = 256$, so $8$ bits.
+
+\textbf{11.4:} \texttt{00}$=0$, \texttt{FF}$=255$, \texttt{80}$=128$, so $(0,255,128)$.
+
+\textbf{11.5:} $Y(100,100,100) = 100\times(0.299+0.587+0.114) = 100$. Pure green: $0.587\times255 = 149.685\approx150$.
+
+\textbf{11.6:} $36\,000\,000\times8 = 288\,000\,000$ bits; $288\,000\,000/(20\times10^6) = 14.4$~s.
+
+\textbf{11.7:} $200\gg5 = 6$ (since $200 = 6\times32+8$). Rebuilt: $6\times255/7 = 218.6\to218$. Error: $18$.
+
+\textbf{11.8:} $8\times12 = 96$ readings, $96\times16 = 1536$ bits $=192$ bytes.
+
+\textbf{11.9:} A raster image has only a fixed number of pixel values, so enlarging it just enlarges the squares. A vector graphic stores shapes as numbers and redraws them at the new size.
+
+\textbf{11.10:} Colour needs three numbers per pixel (R, G, B) of one byte each, against one byte for grey, so $3\times$ as many bytes.
+
+\section*{Further Reading}
+\addcontentsline{toc}{section}{Further Reading}
+Image compression, which reduces the raw sizes of \cref{tab:image-sizes} by large factors, is the subject of Volume~5. The next chapter applies the same ideas of sampling and bit depth to sound and moving pictures.

@@ -1,0 +1,275 @@
+\chapter{Electrical, Optical and Electromagnetic Signals}
+\label{ch:signal-media}
+
+\begin{prerequisites}
+Chapter~\ref{ch:signal} (signals, frequency, period and decibels).
+\end{prerequisites}
+
+\begin{learningobjectives}
+After studying this chapter you should be able to:
+\begin{enumerate}
+    \item Name the three physical forms in which signals travel: electrical, optical and radio, and say what changes in each.
+    \item Use $v=f\lambda$ to convert between frequency and wavelength.
+    \item Place common systems (AM radio, Wi-Fi, 5G, fibre) on the electromagnetic spectrum.
+    \item Compute loss in decibels along a cable or fibre and the power that remains.
+    \item Compute propagation delay from distance and signal speed.
+    \item Compare copper, fibre and radio for loss, interference and mobility.
+\end{enumerate}
+\end{learningobjectives}
+
+\section{One Signal, Three Carriers}
+\label{sec:three-carriers}
+
+Section~\ref{sec:analog-inside} of Chapter~\ref{ch:analog-digital} noted that digital communication sends analog waveforms. This chapter asks: \emph{what physical quantity actually varies?} Three answers cover almost every system.
+
+\begin{itemize}
+    \item \textbf{Electrical signals}: a voltage or current varies along a metal conductor, such as a twisted pair of copper wires or a coaxial cable.
+    \item \textbf{Optical signals}: the power of light varies inside a thin glass thread, an \emph{optical fibre}.
+    \item \textbf{Radio (electromagnetic) signals}: an electromagnetic wave travels through space, with no cable at all.
+\end{itemize}
+
+Light and radio are in fact the same kind of wave, differing only in frequency, which is why they share a spectrum (\cref{sec:spectrum}). In every case the transmitter varies a physical quantity in step with the bits, the medium weakens and disturbs it, and the receiver decides which bits were sent.
+
+\section{Electrical Signals on Wires}
+\label{sec:electrical}
+
+A pair of wires carries a signal as a changing voltage between them and a current along them. Two common cable types are the \emph{twisted pair} (two insulated wires twisted together, used in telephone and Ethernet cables) and the \emph{coaxial cable} (a central wire surrounded by an insulating layer and a metal shield).
+Their properties follow from physics:
+\begin{itemize}
+    \item The signal \emph{weakens} (attenuation) as it travels, because of the resistance of the metal and losses in the insulation. The loss grows with frequency, so high-rate signals cannot travel as far on copper.
+    \item The wires can pick up \emph{interference} from nearby electrical equipment such as motors and power lines. Twisting the pair makes both wires receive nearly the same disturbance, which a receiver that looks at the \emph{difference} between them then cancels. Shielding in coaxial cable helps in the same way.
+    \item Signals travel at a speed of the order of two-thirds of the speed of light, depending on the cable.
+\end{itemize}
+
+\begin{chemlens}
+This is the same physics as an instrument cable in a plant. A long thermocouple cable run past a variable-speed drive picks up noise, and engineers use twisted, shielded pairs for exactly this reason.
+\end{chemlens}
+
+\section{Optical Signals in Fibre}
+\label{sec:optical}
+
+An optical fibre is a glass thread thinner than a hair with a core and a surrounding layer chosen so that light entering the core is repeatedly reflected at the boundary and stays inside, a process called \emph{total internal reflection}. A laser or LED at one end is switched on and off (or varied in power) in step with the bits, and a photodetector at the other end turns the light back into a current.
+The idea of using glass for long-distance communication was made practical after the proposal of Kao and Hockham in the 1960s, which showed that the loss of glass could in principle be made low enough \citep{kao1966}.
+
+Light has a wavelength $\lambda$ of about $1550$~nm in the wavelength region where modern fibre loses least. The corresponding frequency is $f = c/\lambda$ (derived in \cref{sec:wavelength}): about $193$~THz, nearly a hundred thousand times higher than a $2.4$~GHz radio signal. The frequency of light is enormous.
+
+\paragraph{Loss in decibels.} Fibre loss is quoted in decibels per kilometre, $\alpha$ dB/km. Over a length $L$ the loss is $\alpha L$ dB. By the definition of the decibel (\cref{eq:db}), $10\log_{10}(P_{\mathrm{in}}/P_{\mathrm{out}}) = \alpha L$, so
+\begin{equation}
+  P_{\mathrm{out}} = P_{\mathrm{in}}\times 10^{-\alpha L/10} .
+  \label{eq:fibre-loss}
+\end{equation}
+Good modern fibre loses of the order of $0.2$~dB/km near $1550$~nm. Then $10$~km costs $2$~dB (leaving $63.1\%$ of the power), $50$~km costs $10$~dB ($10\%$ left) and $100$~km costs $20$~dB, leaving only $1\%$.
+
+\begin{sanitycheck}
+$10^{-20/10} = 10^{-2} = 0.01$, so $1\%$ of the power remains after $100$~km. \emph{Agreed with the table of the lab.} The same fraction would need $20$~dB of amplification to restore. Because the loss in dB is proportional to $L$, doubling the length doubles the dB loss, but squares (not doubles) the power ratio.
+\end{sanitycheck}
+
+Fibre carries extremely high frequencies with low loss, and because glass is an insulator, it neither picks up nor causes electromagnetic interference. These properties explain why long-distance links are mostly fibre.
+
+\section{Electromagnetic Waves and Radio}
+\label{sec:radio}
+
+An electromagnetic wave consists of electric and magnetic fields that vary together and sustain each other as they travel through empty space, as predicted by Maxwell's theory \citep{maxwell1865}. A transmitting \emph{antenna} (a metal structure carrying a varying current) launches the wave and a receiving antenna turns a part of it back into a small voltage.
+In free space all electromagnetic waves travel at the same speed, the speed of light $c = 299\,792\,458$~m/s (about $3\times10^8$~m/s).
+
+\subsection{Wavelength}
+\label{sec:wavelength}
+
+A wave of frequency $f$ completes one cycle every $T=1/f$ seconds. In that time it travels a distance $cT$. This distance, one full cycle of the wave in space, is the \emph{wavelength} $\lambda$:
+\begin{equation}
+  \lambda = cT = \frac{c}{f}, \qquad\text{equivalently}\qquad c = f\lambda .
+  \label{eq:wavelength}
+\end{equation}
+Higher frequency means shorter wavelength. The same relation holds for light, giving $f=c/\lambda$ as used above, and for a wave in a medium if $c$ is replaced by the speed in that medium.
+
+\begin{table}[H]
+\centering
+\caption{Wavelengths from \cref{eq:wavelength}.}
+\label{tab:wavelength}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Example & Frequency & Wavelength \\
+\midrule
+AM radio              & 1 MHz    & 299.8 m \\
+Wi-Fi band            & 2.4 GHz  & 12.49 cm \\
+Mid-band mobile       & 3.5 GHz  & 8.57 cm \\
+Millimetre-wave mobile & 28 GHz   & 1.07 cm \\
+                      & 100 GHz  & 3.00 mm \\
+Fibre light (1550 nm) & 193.4 THz & 1550 nm \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{workedexample}[Antenna size]
+An efficient simple antenna has a length of the order of a quarter of a wavelength. At $2.4$~GHz, $\lambda/4 = 12.49/4 = 3.12$~cm, small enough to fit inside a phone. At $1$~MHz, $\lambda/4 = 75$~m, which is why AM radio uses tall masts or long wires. At $28$~GHz, $\lambda/4$ is only $2.7$~mm, so many small antenna elements can be packed on a chip, which millimetre-wave mobile systems exploit.
+\end{workedexample}
+
+\subsection{The Electromagnetic Spectrum}
+\label{sec:spectrum}
+
+\Cref{fig:spectrum} places the carriers on a logarithmic frequency axis. Radio and microwaves cover the lowest frequencies, infrared lies above them, then visible light, and then ultraviolet and beyond. Radio is a \emph{shared} medium: everyone within range hears every transmission, so use of the spectrum is regulated nationally and internationally.
+Mobile networks use bands across this range; the figure marks only a few examples, and the actual allocations differ between countries.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=0.85cm,y=1cm]
+% bands (x = log10 f - 3)
+\fill[orange!30] (0.48,0) rectangle (8.48,0.55);
+\fill[red!20]    (8.48,0) rectangle (11.63,0.55);
+\fill[green!35]  (11.63,0) rectangle (11.87,0.55);
+\fill[violet!25] (11.87,0) rectangle (13,0.55);
+\draw (0.48,0) rectangle (13,0.55);
+\node[font=\scriptsize] at (4.5,0.28) {radio and microwave};
+\node[font=\scriptsize] at (10.0,0.28) {infrared};
+\node[font=\scriptsize,below] at (11.75,0) {visible};
+\node[font=\scriptsize] at (12.5,0.28) {UV};
+% axis
+\draw[->] (0,-0.9) -- (13.4,-0.9) node[right,font=\scriptsize] {$f$};
+\foreach \x/\l in {0/1~kHz,3/1~MHz,6/1~GHz,9/1~THz,12/1~PHz}{
+  \draw (\x,-0.83) -- (\x,-0.97); \node[font=\scriptsize,below] at (\x,-0.97) {\l};
+}
+% markers
+\draw[thick] (3,0.55) -- (3,1.0);        \node[font=\scriptsize,above] at (3,1.0) {AM radio};
+\draw[thick] (6.38,0.55) -- (6.38,1.0);  \node[font=\scriptsize,above left] at (6.5,1.0) {Wi-Fi};
+\draw[thick] (7.45,0.55) -- (7.45,1.0);  \node[font=\scriptsize,above right] at (7.33,1.0) {28 GHz};
+\draw[thick] (11.29,0.55) -- (11.29,1.0); \node[font=\scriptsize,above] at (11.29,1.0) {fibre};
+\end{tikzpicture}
+\caption{The electromagnetic spectrum on a logarithmic frequency axis (schematic, boundaries approximate). Each division of the axis is a factor of $1000$ in frequency. Markers show AM radio ($1$~MHz), Wi-Fi ($2.4$~GHz), a millimetre-wave mobile band ($28$~GHz) and fibre light ($193$~THz).}
+\label{fig:spectrum}
+\end{figure}
+
+\section{Propagation Delay}
+\label{sec:delay}
+
+A signal takes time to travel. If the distance is $d$ and the signal speed is $v$, the \emph{propagation delay} is
+\begin{equation}
+  t_{\mathrm{p}} = \frac{d}{v} .
+  \label{eq:prop-delay}
+\end{equation}
+In light travelling in vacuum or air, $v\approx c$, giving $1/c = 3.34\ \mu\mathrm{s}$ per kilometre. In glass the speed is reduced by the \emph{refractive index} $n$: $v=c/n$. For $n=1.47$, a typical value for the core of a silica fibre, $v = 2.04\times10^8$~m/s and the delay is $4.90\ \mu\mathrm{s}$ per kilometre, so $1000$~km of fibre causes $4.90$~ms.
+This delay cannot be removed by faster electronics; it is set by physics, and it matters for interactive services (see Chapter~22).
+
+\begin{sanitycheck}
+$c/n = 299\,792\,458/1.47 = 2.039\times10^8$~m/s. Then $1000\ \mathrm{m}/(2.039\times10^8) = 4.90\ \mu\mathrm{s}$. Fibre is slower than vacuum by the factor $n=1.47$: $3.34\times1.47 = 4.91$. \emph{Agreed.}
+\end{sanitycheck}
+
+\section{Absorbance and Decibels}
+\label{sec:absorbance}
+
+\begin{chemlens}
+You measure attenuation of light in a spectrophotometer. The absorbance is $A = -\log_{10}T$ where $T = P_{\mathrm{out}}/P_{\mathrm{in}}$ is the transmittance. The loss in decibels is $-10\log_{10}T = 10A$. So an absorbance of $1$ is a $10$~dB loss (only $10\%$ of the light is transmitted), and an absorbance of $2$ is $20$~dB ($1\%$). Fibre-optic loss is the same quantity expressed per kilometre; and Beer's law, which says that absorbance grows in proportion to path length, is exactly the statement that the loss in dB is proportional to $L$ in \cref{eq:fibre-loss}.
+\end{chemlens}
+
+\section{Comparing the Media}
+\label{sec:compare-media}
+
+\begin{table}[H]
+\centering
+\caption{A qualitative comparison of the three carriers.}
+\label{tab:media-compare}
+\begin{tabularx}{\textwidth}{@{}lYYY@{}}
+\toprule
+ & Copper cable & Optical fibre & Radio \\
+\midrule
+Quantity varied & Voltage and current & Light power & Electromagnetic field \\
+Loss with distance & High, rises with frequency & Very low & Spreads out in space \\
+Interference & Can be picked up from nearby equipment & Immune to electrical interference & Shared; other users can interfere \\
+Mobility & Fixed & Fixed & Users can move \\
+Typical role & Last metres or kilometres to the user & Long-distance and backbone links & Mobile and wireless access \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+No medium is best for everything. Modern networks combine all three: radio for the last hop to a moving phone, fibre for the long haul, and copper for short in-building links. Chapter~18 compares wired and wireless communication in detail.
+
+\section{A Short Computer Lab}
+\label{sec:lab15}
+
+\lstinputlisting[caption={Wavelength, frequency, delay and loss.},label={lst:media}]{code/ch15_signal_media.py}
+
+Expected output:
+\begin{lstlisting}[language={},numbers=none,frame=single]
+lambda = c / f
+AM radio 1 MHz        299.79246 m
+Wi-Fi 2.4 GHz           0.12491 m
+mid-band 3.5 GHz        0.08565 m
+mm-wave 28 GHz          0.01071 m
+100 GHz                 0.00300 m
+quarter wavelength at 2.4 GHz = 3.12 cm
+
+fibre 1550 nm  f =  193.41 THz
+red 700 nm     f =  428.27 THz
+violet 400 nm  f =  749.48 THz
+
+vacuum : 3.34 microseconds per km
+fibre  : 4.90 microseconds per km (n = 1.47), 1000 km -> 4.90 ms
+ 10 km at 0.2 dB/km: loss  2.0 dB, power left  63.10 %
+ 50 km at 0.2 dB/km: loss 10.0 dB, power left  10.00 %
+100 km at 0.2 dB/km: loss 20.0 dB, power left   1.00 %
+absorbance 0.5: transmittance 0.3162, loss 5.0 dB
+absorbance 1.0: transmittance 0.1000, loss 10.0 dB
+absorbance 2.0: transmittance 0.0100, loss 20.0 dB
+\end{lstlisting}
+
+\begin{chaptertakeaway}
+\begin{itemize}
+    \item Signals travel as varying voltage and current in copper, as varying light power in fibre, or as electromagnetic waves in space.
+    \item $c=f\lambda$: higher frequency means shorter wavelength. Light has frequencies around hundreds of THz; Wi-Fi is $2.4$~GHz, with $\lambda\approx12.5$~cm.
+    \item Loss in dB is proportional to length: $P_{\mathrm{out}} = P_{\mathrm{in}}10^{-\alpha L/10}$. Good fibre loses about $0.2$~dB/km.
+    \item Propagation delay is $d/v$; about $4.9\ \mu$s/km in fibre. It is fixed by physics.
+    \item Absorbance $A$ corresponds to a loss of $10A$~dB.
+    \item Copper, fibre and radio differ in loss, interference and mobility, and real networks use all three.
+\end{itemize}
+\end{chaptertakeaway}
+
+\section*{Exercises}
+\addcontentsline{toc}{section}{Exercises}
+
+\exercise[Warm-up] Find the wavelength of a $900$~MHz radio signal.
+
+\exercise[Warm-up] Find the frequency of light of wavelength $1310$~nm.
+
+\exercise[Calculation] A fibre loses $0.2$~dB/km. How much power (as a percentage) is left after $80$~km?
+
+\exercise[Calculation] Find the one-way propagation delay in fibre ($n=1.47$) over $3000$~km.
+
+\exercise[Calculation] What is the length of a quarter-wave antenna at $900$~MHz?
+
+\exercise[Calculation] A solution has an absorbance of $1.5$. What fraction of light is transmitted, and what is the loss in dB?
+
+\exercise[Calculation] A transmitter sends $20$~dBm into a $60$~km fibre with $0.2$~dB/km loss. What is the received power in dBm and in milliwatts?
+
+\exercise[Concept] Why do higher radio frequencies allow smaller antennas?
+
+\exercise[Concept] Why is optical fibre immune to electromagnetic interference, while copper cable is not?
+
+\exercise[Concept] Why must radio spectrum be regulated, while each fibre can be used freely by its owner?
+
+\exercise[Lab] Extend the program to print the propagation delay for $d=36\,000$~km (a typical geostationary satellite height) one way, using $v=c$. A signal from one ground station to another via the satellite covers twice that distance; compute that delay, and the delay for a request and its reply (four times the height in each direction).
+
+\section*{Answers to Selected Exercises}
+\addcontentsline{toc}{section}{Answers to Selected Exercises}
+
+\textbf{15.1:} $\lambda = c/f = 299\,792\,458/(9\times10^8) = 0.333$~m, about $33$~cm.
+
+\textbf{15.2:} $f = c/\lambda = 299\,792\,458/(1.31\times10^{-6}) = 2.288\times10^{14}$~Hz $=228.8$~THz.
+
+\textbf{15.3:} Loss $=0.2\times80 = 16$~dB. $10^{-1.6} = 0.0251$, so $2.5\%$ of the power remains.
+
+\textbf{15.4:} $3000\times4.90\ \mu\mathrm{s} = 14.7$~ms.
+
+\textbf{15.5:} $\lambda = 0.333$~m, so $\lambda/4 = 8.3$~cm.
+
+\textbf{15.6:} $T=10^{-1.5} = 0.0316$, about $3.2\%$. Loss $=10\times1.5 = 15$~dB.
+
+\textbf{15.7:} Loss $=12$~dB, so the received level is $20-12 = 8$~dBm, and $10^{0.8} = 6.3$~mW.
+
+\textbf{15.8:} A useful antenna has a size comparable to the wavelength ($\lambda/4$, for example), and by $\lambda = c/f$ the wavelength shrinks as $f$ rises.
+
+\textbf{15.9:} Light in glass is guided inside an insulator and no electric current flows in the fibre, so external electric and magnetic fields cannot induce a signal in it. A metal conductor, in contrast, has charges that move in response to external fields and so picks up interference.
+
+\textbf{15.10:} Radio waves spread through the air and are heard by every receiver in range, so two transmitters on the same frequency interfere. Regulation divides the spectrum among users. A fibre confines its light, so one fibre does not disturb another.
+
+\section*{Further Reading}
+\addcontentsline{toc}{section}{Further Reading}
+Radio propagation, antennas and the design of mobile links are treated in the wireless volumes of this series. The next chapter starts to put the pieces together: what a communication system is, and how its parts fit together.

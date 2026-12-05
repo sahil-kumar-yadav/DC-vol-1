@@ -1,0 +1,257 @@
+\chapter{Representing Audio and Video}
+\label{ch:audio-video}
+
+\begin{prerequisites}
+Chapter~\ref{ch:binary-number-system} (binary numbers) and Chapter~\ref{ch:images} (pixels, bit depth and raw size).
+\end{prerequisites}
+
+\begin{learningobjectives}
+After studying this chapter you should be able to:
+\begin{enumerate}
+    \item Describe how a sound is turned into numbers by sampling and quantisation.
+    \item Define sampling rate, sample interval and bits per sample.
+    \item Derive and use the formula for the data rate of digital audio.
+    \item Explain video as a sequence of images and derive its raw data rate.
+    \item Compute raw storage and the compression ratio needed to fit a stream into a given rate.
+    \item Explain why more bits per sample and a higher sampling rate solve different problems.
+\end{enumerate}
+\end{learningobjectives}
+
+\section{Sound as Numbers}
+\label{sec:sound}
+
+Sound is a rapid variation of air pressure. A microphone converts that variation into a varying electrical voltage, which is an \emph{analog signal}: its value can change at every instant and take any value in a range.
+A computer, on the other hand, can store only a list of numbers. Two steps turn the voltage into such a list, as shown in \cref{fig:adc}.
+
+\begin{enumerate}
+    \item \emph{Sampling}: measure the voltage at regularly spaced instants.
+    \item \emph{Quantisation}: round each measurement to one of $2^b$ allowed levels, so that it can be written with $b$ bits.
+\end{enumerate}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,>=stealth,
+  box/.style={draw,rounded corners=2pt,fill=blue!6,minimum width=2.0cm,minimum height=0.9cm,align=center,font=\small}]
+\node[box] (mic) at (0,0)   {Microphone};
+\node[box] (smp) at (3.6,0) {Sampler};
+\node[box] (qnt) at (7.2,0) {Quantiser};
+\node[box,fill=green!10] (enc) at (10.8,0) {Binary\\codes};
+\draw[->] (mic) -- node[above,font=\scriptsize] {voltage} (smp);
+\draw[->] (smp) -- node[above,font=\scriptsize] {samples} (qnt);
+\draw[->] (qnt) -- node[above,font=\scriptsize] {levels} (enc);
+\node[font=\scriptsize,gray!50!black] at (5.4,-1.05) {analog-to-digital converter (ADC)};
+\draw[gray] (2.6,-0.65) -- (2.6,-0.75) -- (8.2,-0.75) -- (8.2,-0.65);
+\end{tikzpicture}
+\caption{From sound to bits. The sampler and quantiser together form the analog-to-digital converter.}
+\label{fig:adc}
+\end{figure}
+
+\begin{chemlens}
+A plant data logger does exactly this to a temperature probe. The probe gives a continuous voltage; the logger measures it every few seconds (sampling) and stores a $12$-bit or $16$-bit number (quantisation).
+If a fast exothermic spike lasts only one second but the logger measures every ten minutes, the spike is missed completely. The sampling interval must be short compared with how quickly the quantity changes.
+\end{chemlens}
+
+\section{Sampling}
+\label{sec:sampling}
+
+The \emph{sampling rate} $f_s$ is the number of samples taken per second, measured in hertz (Hz, one per second). The \emph{sampling interval} is $T_s = 1/f_s$. For example $f_s=8000$~Hz means one sample every $125\ \mu\mathrm{s}$.
+
+How fast must we sample? Intuitively, the faster the signal wiggles, the more often we must look at it. A precise answer exists, called the sampling theorem (associated with \citet{nyquist1928} and \citet{shannon1948}). It says that a signal whose highest frequency is $B$ can be rebuilt exactly from samples taken at any rate \emph{greater than} $2B$.
+We state this here as a preview; its proof and consequences belong to Volume~4. In practice:
+
+\begin{itemize}
+    \item Speech for telephone calls is limited to about $300$--$3400$~Hz, so $8000$ samples per second suffice. This is the rate of the standard voice code ITU-T G.711 \citep{itug711}.
+    \item Human hearing extends to about $20$~kHz, so music is sampled faster. The compact disc uses $44\,100$ samples per second, comfortably above $2\times20\,000 = 40\,000$.
+\end{itemize}
+
+\section{Quantisation and Bits per Sample}
+\label{sec:audio-quant}
+
+Each sample is rounded to one of $2^b$ levels, where $b$ is the number of \emph{bits per sample}. Telephone speech uses $8$ bits ($256$ levels) and CDs use $16$ bits ($65\,536$ levels). More bits give a finer scale and a smaller rounding error.
+
+\begin{workedexample}[Sampling and quantising a tone with 3 bits]
+Take a $1$~kHz sine wave $x(t) = \sin(2\pi\cdot1000\,t)$, sampled at $f_s = 8000$~Hz. The period is $1$~ms, so there are $8000/1000 = 8$ samples in each period. The samples are $x(n/8000)$ for $n=0,1,\dots,7$.
+With $b=3$ there are $8$ levels, coded $0$ to $7$, spread over the range $-1$ to $+1$. Map a value $x$ to the nearest code with
+\[
+  \text{code} = \operatorname{round}\!\Bigl(\frac{x+1}{2}\times 7\Bigr).
+\]
+For $n=1$: $x=0.7071$, so $\frac{1.7071}{2}\times7 = 5.975$, which rounds to $6=\texttt{110}$. For $n=2$: $x=1$, so $\frac{2}{2}\times 7 = 7=\texttt{111}$. For $n=0$: $x=0$, which falls exactly between levels $3$ and $4$ ($3.5$) and rounds to $4$.
+The full list is $4,6,7,6,4,1,0,1$, that is the bit stream \texttt{100 110 111 110 100 001 000 001} ($24$ bits for one period).
+\end{workedexample}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=7cm,y=1.5cm]
+\draw[->] (-0.02,0) -- (1.08,0) node[right,font=\scriptsize] {$t$ (ms)};
+\draw[->] (0,-1.25) -- (0,1.3) node[above,font=\scriptsize] {$x$};
+\foreach \k in {0,1,...,7}{
+  \pgfmathsetmacro{\lev}{\k/7*2-1}
+  \draw[gray!40,very thin] (0,\lev) -- (1.0,\lev);
+}
+\draw[blue!70!black,thick,domain=0:1,samples=80,smooth] plot (\x,{sin(\x*360)});
+\foreach \n/\xv/\q in {0/0/0.1429,1/0.7071/0.7143,2/1/1,3/0.7071/0.7143,4/0/0.1429,5/-0.7071/-0.7143,6/-1/-1,7/-0.7071/-0.7143}{
+  \pgfmathsetmacro{\tt}{\n/8}
+  \draw[gray] (\tt,\xv) -- (\tt,\q);
+  \fill[white,draw=blue!70!black] (\tt,\xv) circle (1.6pt);
+  \fill[red!70!black] (\tt,\q) circle (1.8pt);
+}
+\foreach \n/\lab in {0/0,2/0.25,4/0.5,6/0.75}{ \node[font=\scriptsize,below] at (\n/8,-1.15) {\lab}; }
+\node[font=\scriptsize,blue!70!black] at (0.35,1.38) {analog};
+\node[font=\scriptsize,red!70!black] at (0.75,1.38) {quantised};
+\end{tikzpicture}
+\caption{A $1$~kHz tone sampled $8$ times per period (open circles) and quantised to $8$ levels (red dots). The grey lines mark the eight allowed levels. The vertical segments are the quantisation errors.}
+\label{fig:sample-quantise}
+\end{figure}
+
+\begin{sanitycheck}
+Compare each coded level with the true value. For $n=1$: code $6$ stands for $\tfrac{6}{7}\times2-1 = 0.714$, while the true value is $0.707$, an error of $0.007$. For $n=0$: code $4$ stands for $\tfrac47\times2-1 = 0.143$ against the true $0$, an error of $0.143$, which is the largest, and equals half a level step ($\tfrac{2}{7}/2 = 0.143$). \emph{No error exceeds half a step.} Rounding to the nearest level guarantees this.
+\end{sanitycheck}
+
+\section{The Data Rate of Digital Audio}
+\label{sec:audio-rate}
+
+Each second contains $f_s$ sampling instants, each producing $b$ bits, for each of $C$ channels (one for mono, two for stereo).
+
+\begin{keyresult}
+\textbf{Raw audio bit rate:}
+\begin{equation}
+  R = f_s \times b \times C \quad \text{bit/s.}
+  \label{eq:audio-rate}
+\end{equation}
+\end{keyresult}
+
+\begin{table}[H]
+\centering
+\caption{Raw bit rates from \cref{eq:audio-rate}.}
+\label{tab:audio-rates}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Format & $f_s$ (Hz) & $b$ & $C$ & Rate (bit/s) \\
+\midrule
+Telephone speech & 8\,000  & 8  & 1 & 64\,000 \\
+CD audio         & 44\,100 & 16 & 2 & 1\,411\,200 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{sanitycheck}
+$8000\times8\times1 = 64\,000$. $44\,100\times16\times2 = 44\,100\times32 = 1\,411\,200$. One minute of CD audio is $1\,411\,200\times60/8 = 10\,584\,000$ bytes, about $10.6$~MB, in line with the familiar figure of roughly $10$ MB per minute. \emph{Agreed.}
+\end{sanitycheck}
+
+\begin{workedexample}[A multi-sensor logger]
+A plant logs $100$ sensors, each sampled $10$ times per second with $16$ bits per sample. The rate is $100\times10\times16 = 16\,000$ bit/s, that is $2000$ bytes per second. In one day ($86\,400$ s) the file grows by $2000\times86\,400 = 172\,800\,000$ bytes, about $173$~MB.
+\end{workedexample}
+
+\section{Video}
+\label{sec:video}
+
+A video is a sequence of still images called \emph{frames}, shown one after another fast enough that the eye sees smooth motion. The number of frames per second is the \emph{frame rate}; cinema traditionally uses $24$ and television uses $25$ to $30$ or more.
+Each frame is an image of the kind studied in Chapter~\ref{ch:images}, so the raw data rate is simply the frame size times the frame rate.
+
+\begin{keyresult}
+\textbf{Raw video bit rate:}
+\begin{equation}
+  R = W\times H\times b\times F \quad \text{bit/s,}
+  \label{eq:video-rate}
+\end{equation}
+where $W\times H$ is the resolution, $b$ the bits per pixel and $F$ the frames per second. Sound adds the rate of \cref{eq:audio-rate}.
+\end{keyresult}
+
+\begin{workedexample}[Raw rate of high-definition video]
+For $1920\times1080$ pixels, $24$ bits per pixel and $30$ frames per second: $1920\times1080\times24\times30 = 1\,492\,992\,000$ bit/s, about $1.49$~Gbit/s. For $3840\times2160$ at $60$ frames per second: $11\,943\,936\,000$ bit/s, about $11.9$~Gbit/s.
+\end{workedexample}
+
+\begin{sanitycheck}
+Frame size is $6\,220\,800$ bytes (Chapter~\ref{ch:images}), so $30$ frames need $186\,624\,000$ bytes per second, and $186\,624\,000\times8 = 1\,492\,992\,000$ bit/s. \emph{Agreed with \cref{eq:video-rate}.}
+\end{sanitycheck}
+
+\paragraph{Why compression is essential.} Raw video at $1.49$~Gbit/s is far above the rates that ordinary links offer to a single user. To illustrate: to fit this video into a $5$~Mbit/s stream, the data must be reduced by the factor $1\,492\,992\,000/5\,000\,000 = 298.6$, almost $300$ to $1$.
+Compression schemes achieve ratios of this size by exploiting redundancy within and between frames and the limits of human perception. This is the subject of Volume~5; here we only note that every figure in this chapter is the \emph{raw} rate, before such compression.
+
+\section{Two Different Knobs}
+\label{sec:two-knobs}
+
+Increasing the sampling rate $f_s$ and increasing the bits per sample $b$ both raise the data rate (\cref{eq:audio-rate}), but they improve different things. A higher $f_s$ lets us capture \emph{faster} changes in time. A larger $b$ gives a \emph{finer} scale in amplitude and reduces the rounding error of \cref{fig:sample-quantise}.
+Neither can substitute for the other. Video has the same two knobs: frame rate and resolution capture time and space, and bit depth captures amplitude and colour.
+
+\section{A Short Computer Lab}
+\label{sec:lab12}
+
+\lstinputlisting[caption={Sampling a tone and computing raw data rates.},label={lst:audio-video}]{code/ch12_audio_video.py}
+
+Expected output:
+\begin{lstlisting}[language={},numbers=none,frame=single]
+8 samples per period, 8 levels
+ n   t (ms)   x(t)     code  binary
+ 0   0.000   0.0000     4  100
+ 1   0.125   0.7071     6  110
+ 2   0.250   1.0000     7  111
+ 3   0.375   0.7071     6  110
+ 4   0.500   0.0000     4  100
+ 5   0.625  -0.7071     1  001
+ 6   0.750  -1.0000     0  000
+ 7   0.875  -0.7071     1  001
+telephone      64,000 bit/s   per minute      480,000 bytes
+CD stereo   1,411,200 bit/s   per minute   10,584,000 bytes
+1080p30    1,492,992,000 bit/s =  1.493 Gbit/s
+2160p60   11,943,936,000 bit/s = 11.944 Gbit/s
+ratio to reach 5 Mbit/s: 298.6 : 1
+\end{lstlisting}
+
+\begin{chaptertakeaway}
+\begin{itemize}
+    \item Digital audio is made by sampling the voltage $f_s$ times per second and quantising each sample to $b$ bits. Raw rate $R=f_sbC$.
+    \item The sampling theorem (preview): a signal with highest frequency $B$ needs $f_s>2B$. Telephone speech uses $8$~kHz; CDs use $44.1$~kHz.
+    \item Rounding to the nearest level gives an error of at most half a level step.
+    \item Video is a stream of images: $R=WHbF$. Raw high-definition video is about $1.5$~Gbit/s, so compression is essential.
+    \item More samples per second capture faster changes; more bits per sample give a finer amplitude scale.
+\end{itemize}
+\end{chaptertakeaway}
+
+\section*{Exercises}
+\addcontentsline{toc}{section}{Exercises}
+
+\exercise[Warm-up] How many samples are taken in one minute at $f_s=8$~kHz?
+
+\exercise[Calculation] Find the raw bit rate of stereo audio sampled at $48$~kHz with $24$ bits per sample.
+
+\exercise[Calculation] How many bits per sample are needed for $65\,536$ levels?
+
+\exercise[Calculation] How many bytes does a three-minute mono song need at $44.1$~kHz and $16$ bits per sample?
+
+\exercise[Calculation] Find the raw bit rate of $1280\times720$ video, $24$ bits per pixel, $25$ frames per second. What compression ratio is needed to reach $4$~Mbit/s?
+
+\exercise[Calculation] A $1$~kHz tone is sampled at $8$~kHz. How many samples fall in each period? How many if $f_s = 4$~kHz?
+
+\exercise[Calculation] Quantise $x=0.3$ with $3$ bits over the range $-1$ to $+1$ using the formula of \cref{sec:audio-quant}. Give the code, the value it represents and the error.
+
+\exercise[Concept] Explain, with a plant example, why increasing the number of bits per sample cannot fix a logger that samples too slowly.
+
+\exercise[Concept] Why is the raw data rate of video so much larger than that of audio?
+
+\exercise[Lab] Change the program to sample the $1$~kHz tone at $f_s = 2$~kHz with $b=3$ and print the codes. Describe what happens to the shape of the sampled wave.
+
+\section*{Answers to Selected Exercises}
+\addcontentsline{toc}{section}{Answers to Selected Exercises}
+
+\textbf{12.1:} $8000\times60 = 480\,000$ samples.
+
+\textbf{12.2:} $48\,000\times24\times2 = 2\,304\,000$ bit/s.
+
+\textbf{12.3:} $2^{16} = 65\,536$, so $16$ bits.
+
+\textbf{12.4:} $180$~s $\times44\,100\times16/8 = 180\times88\,200 = 15\,876\,000$ bytes, about $15.9$~MB.
+
+\textbf{12.5:} $1280\times720 = 921\,600$ pixels; $\times24 = 22\,118\,400$ bits per frame; $\times25 = 552\,960\,000$ bit/s. Ratio: $552.96/4 = 138.24$, about $138$ to $1$.
+
+\textbf{12.6:} $8000/1000 = 8$ samples per period; at $4000$~Hz, $4$ samples per period.
+
+\textbf{12.7:} $\frac{0.3+1}{2}\times7 = 4.55\to$ code $5$ (\texttt{101}). It represents $\tfrac57\times2-1 = 0.4286$. Error: $0.4286-0.3 = 0.1286$, below half a step ($0.143$). \emph{Consistent.}
+
+\textbf{12.8:} Extra bits make each stored sample more precise, but the logger still looks at the signal only at widely spaced instants. A one-second spike between two samples is never measured, however precisely the neighbouring values are stored.
+
+\textbf{12.9:} Video carries an image (millions of pixels, three bytes each) tens of times per second, while audio carries a single number per sample per channel. Compare the raw rates: about $1.5$~Gbit/s for video against about $1.4$~Mbit/s for CD audio, a ratio of roughly one thousand.
+
+\section*{Further Reading}
+\addcontentsline{toc}{section}{Further Reading}
+The sampling theorem and quantisation noise are developed in Volume~4, and the compression of audio and video in Volume~5. The next chapter looks at the difference between analog and digital information in general.
