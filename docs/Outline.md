@@ -9,9 +9,9 @@ Master file: `main.tex` · Chapter list: `chapters/chapters.tex`
 | 1 | What Is Communication? | Draft |
 | 2 | The History and Evolution of Communication | Draft |
 | 3 | What Is Information? | Draft |
-| 4 | Data, Messages, Symbols and Signals | Planned |
-| 5 | What Is a Bit? | Planned |
-| 6 | Binary Number System | Planned |
+| 4 | Data, Messages, Symbols and Signals | Draft |
+| 5 | What Is a Bit? | Draft |
+| 6 | Binary Number System | Draft |
 | 7 | Decimal, Octal and Hexadecimal Number Systems | Planned |
 | 8 | Binary Arithmetic and Logic | Planned |
 | 9 | How Computers Represent Information | Planned |

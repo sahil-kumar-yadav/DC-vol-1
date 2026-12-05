@@ -1,0 +1,330 @@
+\chapter{Data, Messages, Symbols and Signals}
+\label{ch:data-messages-symbols-signals}
+
+\begin{prerequisites}
+Chapters~\ref{ch:what-is-communication} and~\ref{ch:information}. You should know that a message is chosen
+from a set of possibilities and that $\log_2 M$ bits identify one of $M$ equally likely possibilities.
+\end{prerequisites}
+
+\begin{learningobjectives}
+After studying this chapter you should be able to:
+\begin{enumerate}
+    \item Define \emph{message}, \emph{symbol}, \emph{alphabet}, \emph{data}, \emph{encoding} and \emph{signal}, and say how they differ.
+    \item Compute the number of bits an alphabet of $M$ equally likely symbols can carry per symbol.
+    \item Explain why the same message can be represented by different data, and compare the sizes.
+    \item Distinguish analog, discrete-time and digital signals.
+    \item Convert between a physical quantity and a \SIrange{4}{20}{\milli\ampere} current signal.
+    \item Draw the waveform that represents a short bit sequence.
+    \item State the relation $\Rb = k\,\Rs$ between bit rate and symbol rate, and explain the difference between bit/s and baud.
+\end{enumerate}
+\end{learningobjectives}
+
+\section{Why the Vocabulary Matters}
+Chapter~\ref{ch:what-is-communication} used the words \emph{message}, \emph{data} and \emph{signal} in a single table.
+This chapter makes them precise, because the rest of the book moves back and forth between them
+constantly. A transmitter turns a message into data and data into a signal; a receiver does the reverse.
+Confusing the levels is the most common source of misunderstanding for a newcomer.
+
+\begin{chemlens}
+A laboratory gives a good picture. The \emph{message} is the composition of a sample: ``$85.0\ \%$ product,
+$2.1\ \%$ impurity''. The \emph{data} are the numbers recorded in the laboratory information system.
+The \emph{signal} is the electrical output of the analyser, a voltage or a current that varies with time.
+Each level can be changed without changing the one above it: the same composition can be stored with
+more or fewer decimals, and the same numbers can be sent as a current, as a voltage or as radio pulses.
+\end{chemlens}
+
+\section{Messages}
+A \emph{message} is what the source wants the destination to know. It lives at the level of
+meaning and of the real world: ``the tank is full'', ``the valve is open'', a spoken sentence, a photograph.
+The engineering point, from Chapter~\ref{ch:information}, is that a message is always a \emph{selection} from a
+set of possible messages. The set may be tiny (the valve is open or closed) or astronomically large
+(every possible photograph).
+
+\section{Symbols and Alphabets}
+\label{sec:symbols}
+
+To handle messages systematically we write them using a fixed collection of building blocks.
+
+\begin{definition}[Symbol and alphabet]
+An \emph{alphabet} $\Alphabet$ is a finite set of distinguishable elements. Each element of the alphabet is a
+\emph{symbol}. The number of symbols is the alphabet size $M = |\Alphabet|$.
+\end{definition}
+
+\begin{table}[H]
+\centering
+\caption{Examples of alphabets and the information per symbol when all symbols are equally likely.}
+\label{tab:alphabets}
+\begin{tabularx}{\textwidth}{@{}Y l r@{}}
+\toprule
+Alphabet & Size $M$ & Bits per symbol, $\log_2 M$ \\
+\midrule
+Binary digits $\{0,1\}$ & 2 & 1 \\
+DNA bases $\{\mathrm{A},\mathrm{C},\mathrm{G},\mathrm{T}\}$ & 4 & 2 \\
+Octal digits $\{0,\dots,7\}$ & 8 & 3 \\
+Decimal digits $\{0,\dots,9\}$ & 10 & 3.322 \\
+Hexadecimal digits $\{0,\dots,9,\mathrm{A},\dots,\mathrm{F}\}$ & 16 & 4 \\
+English letters (ignoring case) & 26 & 4.700 \\
+ASCII characters & 128 & 7 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The last column uses the result of Chapter~\ref{ch:information}: when all $M$ symbols are equally likely,
+each symbol carries $\log_2 M$ bits. For example $\log_2 10 = 3.322$ because $2^{3.322}\approx 10$, and
+$\log_2 128 = 7$ because $2^7 = 128$. If the symbols are \emph{not} equally likely, the information per symbol is
+the entropy, which is smaller.
+
+\begin{sanitycheck}
+A DNA base has four possible values, so it takes two yes/no questions to identify one
+(``is it A or C?'' then ``which one?''). That agrees with $\log_2 4 = 2$ bits.
+A 100-base sequence of equally likely bases therefore carries $100\times 2 = 200$ bits.
+\end{sanitycheck}
+
+\section{Data and Encoding}
+\label{sec:data}
+
+\begin{definition}[Data and encoding]
+\emph{Data} are a sequence of symbols that represents a message. An \emph{encoding} (or \emph{code}) is the agreed
+rule that maps each possible message, or each part of a message, to its symbol sequence. Both the sender and the
+receiver must know the rule.
+\end{definition}
+
+The same message can have many encodings, and the choice matters. Consider the message ``the tank temperature
+is $85\,^{\circ}\mathrm{C}$''.
+
+\begin{workedexample}[Three encodings of one number]
+\textbf{Encoding A: text.} Write the digits as characters, ``85'', using ASCII at 8 bits per character. The character
+\texttt{8} has code 56 and \texttt{5} has code 53, so the data are $2\times 8 = 16$ bits.
+
+\textbf{Encoding B: binary integer, 8 bits.} Write the number in binary:
+$85 = 64 + 16 + 4 + 1 = 2^6 + 2^4 + 2^2 + 2^0$, so the data are \texttt{01010101}, which is 8 bits.
+
+\textbf{Encoding C: binary integer, 7 bits.} If the temperature is known to be a whole number between 0 and 127,
+there are $128 = 2^7$ possible values, so 7 bits are enough: \texttt{1010101}.
+
+The message is the same in all three cases, but the data are 16, 8 and 7 bits long.
+\end{workedexample}
+
+\begin{sanitycheck}
+No encoding of a temperature known to be one of 128 equally likely whole numbers can use fewer than
+$\log_2 128 = 7$ bits on average. Encoding C reaches this limit; A and B use more than the minimum because
+they allow values that can never occur (``999'' in A, 128--255 in B).
+\end{sanitycheck}
+
+\begin{keyidea}
+The \emph{amount of information} in a message is fixed by the set of possible messages and their probabilities.
+The \emph{length of the data} depends on the encoding chosen. A good encoding makes the data length close to the information content.
+\end{keyidea}
+
+\section{Signals}
+\label{sec:signals}
+
+\begin{definition}[Signal]
+A \emph{signal} is a physical quantity that varies with time (or position) in a way that carries data from
+one place to another. Examples are a voltage, a current, the intensity of light, the pressure of a sound wave, the
+strength of an electromagnetic field.
+\end{definition}
+
+Mathematically, a signal is a function $x(t)$ that gives the value of the quantity at each time $t$. Signals are
+classified by how their time axis and value axis behave.
+
+\begin{table}[H]
+\centering
+\caption{Three common kinds of signal.}
+\label{tab:signal-types}
+\begin{tabularx}{\textwidth}{@{}l Y Y@{}}
+\toprule
+Kind & Time and value & Example \\
+\midrule
+Analog (continuous-time) & Defined at every instant; the value can be any number in a range. & The output voltage of a microphone. \\
+Discrete-time & Defined only at certain instants; the value can still be any number in a range. & A temperature sampled once per second. \\
+Digital & Defined at certain instants; the value is one of a \emph{finite set} of levels. & A voltage that is either $0\,\mathrm{V}$ or $5\,\mathrm{V}$. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Volume~3 develops the mathematics of signals. In this chapter we need only the idea that a signal is a physical
+quantity whose pattern carries data.
+
+\subsection{An analog signal in a plant: the 4--20 mA loop}
+Process instruments commonly report a measurement as a current between $\SI{4}{\milli\ampere}$ and
+$\SI{20}{\milli\ampere}$, a convention standardised for process control \citep{iec60381}. A level transmitter measuring from
+$0$ to $\SI{5}{\metre}$ maps $0\,\mathrm{m}$ to $\SI{4}{\milli\ampere}$ and $\SI{5}{\metre}$ to $\SI{20}{\milli\ampere}$, in a straight line:
+\begin{equation}
+  I = 4 + 16\,f \quad (\mathrm{mA}), \qquad f = \frac{h}{h_{\max}},
+  \label{eq:loop}
+\end{equation}
+where $f$ is the fraction of the measuring range, $h$ the measured level and $h_{\max}$ the range limit. The span is
+$20 - 4 = 16\,\mathrm{mA}$, so each $1\%$ of range corresponds to $0.16\,\mathrm{mA}$.
+
+\begin{workedexample}[Reading a level transmitter]
+The level is $h = \SI{3.2}{\metre}$ in a range of $0$ to $\SI{5}{\metre}$.
+\begin{align*}
+f &= \frac{3.2}{5} = 0.64,\\
+I &= 4 + 16\times 0.64 = 4 + 10.24 = \SI{14.24}{\milli\ampere}.
+\end{align*}
+Going the other way, a reading of $\SI{11.2}{\milli\ampere}$ gives $f = (11.2-4)/16 = 0.45$ and
+$h = 0.45\times 5 = \SI{2.25}{\metre}$.
+\end{workedexample}
+
+\begin{sanitycheck}
+Inverting \cref{eq:loop}: $f = (14.24-4)/16 = 10.24/16 = 0.64$, which returns the original fraction. Limits:
+$f=0$ gives $\SI{4}{\milli\ampere}$ and $f=1$ gives $\SI{20}{\milli\ampere}$. \emph{Agreed.}
+\end{sanitycheck}
+
+\begin{chemlens}
+Why start at $4\,\mathrm{mA}$ rather than $0$? A current of $0\,\mathrm{mA}$ never occurs in normal operation, so a
+reading of zero means the loop is broken. This ``live zero'' is a simple form of fault detection.
+It is an early example of a principle we meet repeatedly: choose the signal representation so that a failure
+looks different from a legitimate value.
+\end{chemlens}
+
+\section{From Data to Signal: A Digital Example}
+\label{sec:data-to-signal}
+
+For digital data, the transmitter assigns a short waveform to each symbol. The simplest rule for binary data
+gives a high voltage to \texttt{1} and a low voltage to \texttt{0}, holding each level for a fixed
+duration $T_{\mathrm{b}}$, the \emph{bit period}. \Cref{fig:bit-waveform} shows the first byte of
+the word \texttt{HI} from Chapter~\ref{ch:what-is-communication}, \texttt{01001000}.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=1.1cm,y=1.3cm]
+% grid and axes
+\foreach \i in {0,...,8}{\draw[gray!40,dashed] (\i,-0.15) -- (\i,1.35);}
+\draw[->] (0,0) -- (8.8,0) node[right,font=\small]{$t$};
+\draw[->] (0,-0.25) -- (0,1.55) node[above,font=\small]{$x(t)$};
+\node[left,font=\small] at (0,0) {$0\,\mathrm{V}$};
+\node[left,font=\small] at (0,1) {$5\,\mathrm{V}$};
+% waveform for 0 1 0 0 1 0 0 0
+\draw[very thick,blue!70!black]
+  (0,0) -- (1,0) -- (1,1) -- (2,1) -- (2,0) -- (4,0) -- (4,1) -- (5,1) -- (5,0) -- (8,0);
+% bit labels
+\foreach \i/\b in {0/0,1/1,2/0,3/0,4/1,5/0,6/0,7/0}{
+  \node[font=\small\bfseries] at (\i+0.5,1.5) {\texttt{\b}};}
+% bit period
+\draw[decorate,decoration={brace,amplitude=4pt,mirror}] (0,-0.35) -- (1,-0.35)
+     node[midway,below=5pt,font=\small]{$T_{\mathrm{b}}$};
+\end{tikzpicture}
+\caption{The bit sequence \texttt{01001000} (the letter \texttt{H}) as a two-level voltage signal. Each bit
+occupies one bit period $T_{\mathrm{b}}$.}
+\label{fig:bit-waveform}
+\end{figure}
+
+If $T_{\mathrm{b}} = \SI{1}{\milli\second}$, the bit rate is $\Rb = 1/T_{\mathrm{b}} = \SI{1000}{\bit\per\second}$, and the eight bits
+take $\SI{8}{\milli\second}$. This signal is digital: at any moment it is at one of two levels.
+
+\Cref{fig:ladder} summarises the whole chain. Moving down the figure, the representation becomes more physical;
+moving up (at the receiver), it becomes more abstract.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=1.6cm,
+  box/.style={draw,rounded corners=2pt,minimum width=5.6cm,minimum height=1.0cm,align=center,font=\small}]
+\node[box,fill=green!8] (msg) {\textbf{Message}\\ ``the tank temperature is $85\,^{\circ}$C''};
+\node[box,fill=blue!8,below=of msg] (dat) {\textbf{Data}\\ symbols: \texttt{01010101}};
+\node[box,fill=orange!15,below=of dat] (sig) {\textbf{Signal}\\ a voltage waveform $x(t)$};
+\draw[flow] (msg) -- node[right,font=\scriptsize,align=left]{encoding\\(source encoder)} (dat);
+\draw[flow] (dat) -- node[right,font=\scriptsize,align=left]{mapping to a waveform\\(modulator)} (sig);
+\end{tikzpicture}
+\caption{Three levels of description. The receiver performs the inverse operations in the opposite order.}
+\label{fig:ladder}
+\end{figure}
+
+\section{Symbol Rate and Bit Rate}
+\label{sec:rates}
+
+A signal does not have to carry one bit per interval. A transmitter may use $M$ different waveforms, so that each
+\emph{symbol interval} carries one of $M$ symbols and therefore $k = \log_2 M$ bits (when $M$ is a power of two and
+the symbols are equally likely). If $\Rs$ symbols are sent each second,
+\begin{equation}
+  \Rb = k\,\Rs = \Rs\log_2 M .
+  \label{eq:rb-rs}
+\end{equation}
+The unit of $\Rs$ is the \emph{baud} (symbols per second); the unit of $\Rb$ is bit/s.
+
+\begin{workedexample}[Four voltage levels]
+A signal uses four voltage levels, so $M = 4$ and $k = \log_2 4 = 2$ bits per symbol. It sends $\Rs = 1000$ symbols per second:
+\[
+  \Rb = 2\times 1000 = \SI{2000}{\bit\per\second}.
+\]
+The same bit rate with only two levels would need $\Rs = 2000$ symbols per second, twice as fast.
+\end{workedexample}
+
+\begin{sanitycheck}
+For a binary signal $M = 2$, so $k = 1$ and $\Rb = \Rs$, as in \cref{fig:bit-waveform}. For $M = 1$ (only one possible
+symbol) $k = \log_2 1 = 0$: no information can be sent, as it should be.
+\end{sanitycheck}
+
+Using more levels per symbol raises the bit rate without sending symbols faster, but the levels sit closer together, so noise
+causes errors more easily. This trade-off between rate and reliability is a central theme of Volume~4.
+
+\begin{commonmistake}
+Baud and bit/s are not interchangeable. They are equal only for binary signalling. A modem that sends $2400$
+baud with $16$ levels per symbol delivers $2400\times 4 = \SI{9600}{\bit\per\second}$.
+\end{commonmistake}
+
+\begin{commonmistake}
+Do not say ``the signal is the data'' or ``the data is the information''. Two different signals (a current and a
+radio wave) can carry the same data; two different data sets (``85'' as text and as a binary integer) can carry the same
+information; and a long data sequence can carry little information if it is predictable.
+\end{commonmistake}
+
+\begin{chaptertakeaway}
+\begin{itemize}
+    \item A \emph{message} is a selection from a set of possible messages; it lives at the level of meaning.
+    \item An \emph{alphabet} is a finite set of symbols of size $M$; with equally likely symbols each carries $\log_2 M$ bits.
+    \item \emph{Data} are a symbol sequence produced by an agreed \emph{encoding}. Different encodings of the same message give
+          different data lengths; none can be shorter, on average, than the information content.
+    \item A \emph{signal} is a physical quantity $x(t)$ that carries the data. It may be analog, discrete-time or digital.
+    \item In a $\SIrange{4}{20}{\milli\ampere}$ loop, $I = 4 + 16f$, and a live zero helps detect faults.
+    \item Bit rate and symbol rate are related by $\Rb = \Rs\log_2 M$; baud and bit/s are different units.
+\end{itemize}
+\end{chaptertakeaway}
+
+\section*{Exercises}
+\addcontentsline{toc}{section}{Exercises}
+
+\exercise[Warm-up] For each of the following say whether it is a message, data or a signal: (a) the bits \texttt{01000001},
+(b) ``the pump has stopped'', (c) a current of $\SI{12}{\milli\ampere}$ on a wire.
+
+\exercise[Warm-up] How many bits does one symbol carry if the alphabet has (a) 8 equally likely symbols, (b) 32, (c) 6?
+
+\exercise[Concept] Give an example of two different signals that carry the same data, and an example of two different data
+sets that carry the same message.
+
+\exercise[Calculation] A DNA strand has 500 bases, each equally likely to be A, C, G or T. How many bits are needed to describe it?
+If instead the four bases have probabilities $\tfrac12,\tfrac14,\tfrac18,\tfrac18$, what is the entropy per base?
+
+\exercise[Calculation] A pressure transmitter spans $0$ to $\SI{10}{\pbar}$ on a $\SIrange{4}{20}{\milli\ampere}$ loop.
+(a) What current represents $\SI{7.5}{\pbar}$? (b) What pressure does $\SI{9.6}{\milli\ampere}$ represent?
+(c) What would a reading of $\SI{0}{\milli\ampere}$ suggest?
+
+\exercise[Calculation] A binary integer representation is used for a temperature that is known to be a whole number from $0$ to $200$.
+How many bits are needed? Write $150$ in that number of bits. (Chapter~\ref{ch:binary-number-system} shows the method; you may use $150 = 128 + 16 + 4 + 2$.)
+
+\exercise[Calculation] A signal uses $M = 8$ levels at $2400$ baud. Find $\Rb$. If a bit rate of $\SI{9600}{\bit\per\second}$ is needed at the same
+symbol rate, how many levels are required?
+
+\exercise[Reasoning] Explain why increasing the number of levels per symbol makes a signal more sensitive to noise, assuming the voltage range is fixed.
+
+\section*{Answers to Selected Exercises}
+\addcontentsline{toc}{section}{Answers to Selected Exercises}
+
+\textbf{4.1:} (a) data, (b) message, (c) signal.
+
+\textbf{4.2:} (a) $3$ bits, (b) $5$ bits, (c) $\log_2 6 = 2.585$ bits.
+
+\textbf{4.4:} $500\times 2 = 1000$ bits. Entropy: $\tfrac12(1)+\tfrac14(2)+\tfrac18(3)+\tfrac18(3) = 1.75$ bits per base (see Chapter~\ref{ch:information}).
+
+\textbf{4.5:} (a) $f = 0.75$, $I = 4 + 16\times 0.75 = \SI{16}{\milli\ampere}$. (b) $f = (9.6 - 4)/16 = 0.35$, so $\SI{3.5}{\pbar}$.
+(c) A reading of $\SI{0}{\milli\ampere}$ is outside the live range, so it suggests a broken wire or a failed transmitter.
+
+\textbf{4.6:} There are $201$ values, and $2^7 = 128 < 201 \le 256 = 2^8$, so $8$ bits are needed. $150 = 128+16+4+2$ gives \texttt{10010110}.
+
+\textbf{4.7:} $k = \log_2 8 = 3$, so $\Rb = 3\times 2400 = \SI{7200}{\bit\per\second}$. For $\SI{9600}{\bit\per\second}$ at $2400$ baud, $k = 9600/2400 = 4$, so $M = 2^4 = 16$ levels.
+
+\section*{Further Reading}
+\addcontentsline{toc}{section}{Further Reading}
+Shannon's paper \citep{shannon1948} introduces the model of message, symbols and signal. For signals and their classification,
+see \citet{haykin2001} and Volume~3 of this series.
