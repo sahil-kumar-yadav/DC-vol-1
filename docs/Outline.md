@@ -1,32 +1,37 @@
-# Volume 1: Introduction to Digital Communication — From Information to Bits
+# Volume 2: Mathematics and Physics for Communication Engineers
 
-Part I: Understanding Information and Communication
+Part I: Numbers, Algebra and Functions (Ch 1-5) -- Part II: Angles, Vectors and Complex Numbers (Ch 6-9) --
+Part III: Calculus (Ch 10-13) -- Part IV: Matrices and Linear Algebra (Ch 14-15) --
+Part V: Probability and Random Variables (Ch 16-19) -- Part VI: Electromagnetism and Radio Physics (Ch 20-26)
 
 Master file: `main.tex` · Chapter list: `chapters/chapters.tex`
+Writing batches: 1-5, 6-10, 11-15, 16-20, 21-26.
 
 | Ch | Title | Status |
 |----|-------|--------|
-| 1 | What Is Communication? | Draft |
-| 2 | The History and Evolution of Communication | Draft |
-| 3 | What Is Information? | Draft |
-| 4 | Data, Messages, Symbols and Signals | Draft |
-| 5 | What Is a Bit? | Draft |
-| 6 | Binary Number System | Draft |
-| 7 | Decimal, Octal and Hexadecimal Number Systems | Draft |
-| 8 | Binary Arithmetic and Logic | Draft |
-| 9 | How Computers Represent Information | Draft |
-| 10 | Text Representation: ASCII and Unicode | Draft |
-| 11 | Representing Images and Graphics | Draft |
-| 12 | Representing Audio and Video | Draft |
-| 13 | Analog vs Digital Information | Draft |
-| 14 | What Is a Signal? | Draft |
-| 15 | Electrical, Optical and Electromagnetic Signals | Draft |
-| 16 | What Is a Communication System? | Draft |
-| 17 | Transmitter, Channel and Receiver | Draft |
-| 18 | Wired vs Wireless Communication | Draft |
-| 19 | Communication System Architectures | Draft |
-| 20 | How One Bit Travels from Sender to Receiver | Draft |
-| 21 | Bit Rate, Symbol Rate and Data Rate | Draft |
-| 22 | Bandwidth, Latency, Throughput and Reliability | Draft |
-| 23 | Noise, Interference and Signal Distortion | Draft |
-| 24 | A Complete Overview of a Modern Communication System | Draft |
+| 1 | Introduction to Mathematical Thinking | Planned |
+| 2 | Arithmetic, Fractions, Ratios and Percentages | Planned |
+| 3 | Algebra and Equations | Planned |
+| 4 | Functions, Graphs and Coordinate Systems | Planned |
+| 5 | Exponents, Logarithms and Decibels | Planned |
+| 6 | Trigonometry and Angles | Planned |
+| 7 | Vectors and Coordinate Systems | Planned |
+| 8 | Complex Numbers | Planned |
+| 9 | Complex Exponentials and Euler's Formula | Planned |
+| 10 | Introduction to Calculus | Planned |
+| 11 | Differentiation and Its Applications | Planned |
+| 12 | Integration and Its Applications | Planned |
+| 13 | Differential Equations | Planned |
+| 14 | Matrices and Linear Algebra | Planned |
+| 15 | Eigenvalues, Eigenvectors and Matrix Decomposition | Planned |
+| 16 | Introduction to Probability | Planned |
+| 17 | Random Variables and Probability Distributions | Planned |
+| 18 | Expectation, Variance and Covariance | Planned |
+| 19 | Gaussian and Other Important Distributions | Planned |
+| 20 | Electromagnetism Fundamentals | Planned |
+| 21 | Electric and Magnetic Fields | Planned |
+| 22 | Maxwell's Equations: An Intuitive Introduction | Planned |
+| 23 | Electromagnetic Wave Generation and Propagation | Planned |
+| 24 | Frequency, Wavelength, Phase and Velocity | Planned |
+| 25 | Antennas and Radiation Fundamentals | Planned |
+| 26 | Introduction to RF Engineering | Planned |
