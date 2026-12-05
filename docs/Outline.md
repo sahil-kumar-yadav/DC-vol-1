@@ -9,11 +9,11 @@ Writing batches: 1-5, 6-10, 11-15, 16-20, 21-26.
 
 | Ch | Title | Status |
 |----|-------|--------|
-| 1 | Introduction to Mathematical Thinking | Planned |
-| 2 | Arithmetic, Fractions, Ratios and Percentages | Planned |
-| 3 | Algebra and Equations | Planned |
-| 4 | Functions, Graphs and Coordinate Systems | Planned |
-| 5 | Exponents, Logarithms and Decibels | Planned |
+| 1 | Introduction to Mathematical Thinking | Draft |
+| 2 | Arithmetic, Fractions, Ratios and Percentages | Draft |
+| 3 | Algebra and Equations | Draft |
+| 4 | Functions, Graphs and Coordinate Systems | Draft |
+| 5 | Exponents, Logarithms and Decibels | Draft |
 | 6 | Trigonometry and Angles | Planned |
 | 7 | Vectors and Coordinate Systems | Planned |
 | 8 | Complex Numbers | Planned |

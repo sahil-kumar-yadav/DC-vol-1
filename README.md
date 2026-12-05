@@ -5,7 +5,7 @@ One Overleaf/LaTeX project. It starts from fractions and percentages and assumes
 engineering mathematics. This repository holds the volume currently being built.
 Volume 1 is preserved on branch `volume1` and tag `vol1-complete`.
 
-**Status:** Volume 2: Chapters 0 of 26 drafted (Batch 1, Chapters 1–5, in progress). See [`docs/Outline.md`](docs/Outline.md).
+**Status:** Volume 2: Chapters 1–5 drafted (of 26); Batch 1 (Chapters 1–5) complete. See [`docs/Outline.md`](docs/Outline.md).
 
 ## Build
 
