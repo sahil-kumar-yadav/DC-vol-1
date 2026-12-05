@@ -2,16 +2,16 @@
 """Create a new chapter file from the template.
 
 Usage:
-    python3 tools/new_chapter.py VOLUME CHAPTER [--title "Custom title"]
+    python3 tools/new_chapter.py CHAPTER [--title "Custom title"]
 
 Example:
-    python3 tools/new_chapter.py 1 4
+    python3 tools/new_chapter.py 4
 
 What it does:
-  * reads the chapter title from volumes/volVV/outline.md (or --title);
-  * creates volumes/volVV/chapters/chCC.tex from templates/chapter_template.tex;
-  * activates the chapter's \\input line in volumes/volVV/chapters/chapters.tex;
-  * marks the chapter as "Draft" in outline.md.
+  * reads the chapter title from docs/Outline.md (or --title);
+  * creates chapters/chCC.tex from templates/chapter_template.tex;
+  * activates the chapter's \\input line in chapters/chapters.tex;
+  * marks the chapter as "Draft" in docs/Outline.md.
 It never overwrites an existing chapter file.
 """
 import argparse
@@ -28,20 +28,15 @@ def slug(text: str) -> str:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("volume", type=int, help="volume number, 1-10")
-    ap.add_argument("chapter", type=int, help="chapter number within the volume")
-    ap.add_argument("--title", help="override the title from outline.md")
+    ap.add_argument("chapter", type=int, help="chapter number")
+    ap.add_argument("--title", help="override the title from docs/Outline.md")
     args = ap.parse_args()
 
-    vol = f"vol{args.volume:02d}"
-    vdir = ROOT / "volumes" / vol
-    if not vdir.is_dir():
-        sys.exit(f"error: {vdir} does not exist")
-
-    outline = vdir / "outline.md"
+    outline = ROOT / "docs" / "Outline.md"
     row = re.compile(rf"^\|\s*{args.chapter}\s*\|\s*(.+?)\s*\|\s*(\w+)\s*\|\s*$")
-    title = args.title
     lines = outline.read_text(encoding="utf-8").splitlines()
+
+    title = args.title
     if title is None:
         for line in lines:
             m = row.match(line)
@@ -51,28 +46,25 @@ def main() -> int:
     if title is None:
         sys.exit(f"error: chapter {args.chapter} not found in {outline}; use --title")
 
-    target = vdir / "chapters" / f"ch{args.chapter:02d}.tex"
+    target = ROOT / "chapters" / f"ch{args.chapter:02d}.tex"
     if target.exists():
         sys.exit(f"error: {target} already exists; not overwriting")
 
     template = (ROOT / "templates" / "chapter_template.tex").read_text(encoding="utf-8")
     body = template.replace("@TITLE@", title.replace("&", r"\&")).replace(
-        "@LABEL@", f"ch:v{args.volume}-{slug(title)}"
+        "@LABEL@", f"ch:{slug(title)}"
     )
     target.write_text(body, encoding="utf-8")
 
-    # activate the \input line
-    chapters_tex = vdir / "chapters" / "chapters.tex"
+    # activate the \input line in chapters/chapters.tex
+    chapters_tex = ROOT / "chapters" / "chapters.tex"
     pattern = re.compile(
-        rf"^%\s*(\\input\{{\\dcvolpath/chapters/ch{args.chapter:02d}\}})\s*%.*$",
-        re.MULTILINE,
+        rf"^%\s*(\\input\{{chapters/ch{args.chapter:02d}\}})\s*%.*$", re.MULTILINE
     )
     text = chapters_tex.read_text(encoding="utf-8")
     new_text, n = pattern.subn(r"\1", text)
     if n == 0:
-        new_text = text.rstrip("\n") + (
-            f"\n\\input{{\\dcvolpath/chapters/ch{args.chapter:02d}}}\n"
-        )
+        new_text = text.rstrip("\n") + f"\n\\input{{chapters/ch{args.chapter:02d}}}\n"
     chapters_tex.write_text(new_text, encoding="utf-8")
 
     # update status in the outline

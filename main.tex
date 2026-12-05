@@ -1,0 +1,44 @@
+\documentclass[11pt,a4paper,twoside,openright]{book}
+
+% =====================================================================
+% Digital Communication: From First Principles to 6G
+% Volume 1: Introduction to Digital Communication -- From Information to Bits
+%
+% Overleaf: main document is main.tex (compiler: pdfLaTeX).
+% Locally:  latexmk -pdf main.tex     (or: make)
+% Chapter list: chapters/chapters.tex
+% Packages, boxes, notation macros: preamble.tex
+% =====================================================================
+
+% ---- Volume settings (must come before the preamble) ----
+\newcommand{\dcvolnum}{1}
+\newcommand{\dcvoltitle}{Introduction to Digital Communication}
+\newcommand{\dcvolsubtitle}{From Information to Bits}
+
+\input{preamble}
+
+\begin{document}
+
+\frontmatter
+\input{frontmatter/titlepage}
+\input{frontmatter/preface}
+\input{frontmatter/notation}
+\tableofcontents
+\listoffigures
+\listoftables
+
+\mainmatter
+\input{chapters/chapters}
+
+\backmatter
+% Appendices: add files under appendices/ and \input them here.
+
+% ---- References ----
+\renewcommand{\bibsection}{%
+  \chapter*{References}%
+  \addcontentsline{toc}{chapter}{References}%
+  \markboth{References}{References}}
+\bibliographystyle{plainnat}
+\bibliography{references/references}
+
+\end{document}

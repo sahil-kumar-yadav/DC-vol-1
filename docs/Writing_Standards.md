@@ -1,6 +1,6 @@
 # Writing Standards
 
-Rules for every chapter in every volume.
+Rules for every chapter.
 
 ## 1. Before writing a chapter
 Decide what the reader must be able to do at the end (explain, derive, compute,
@@ -18,23 +18,23 @@ context, takeaways, exercises, answers to selected exercises, further reading.
 |----------|-------------|
 | Prerequisites | State what the reader must already know. |
 | Definitions | Define each term in one line before it is used. |
-| Notation | One meaning per symbol across all volumes; register it in `shared/notation.tex` and `shared/preamble.tex`. |
+| Notation | One meaning per symbol throughout the book; register it in `frontmatter/notation.tex` and `preamble.tex`. |
 | Equations | Derive important formulas step by step, justifying each step. |
 | Units | Explain every physical quantity and its unit; use `siunitx`. |
 | Examples | Include a conceptual and a numerical example; verify numbers by running them. |
 | Sanity checks | Give a limiting case or a second method, and say whether it agreed. |
-| Diagrams | Draw in TikZ or pgfplots (or save under `volumes/volNN/figures/`). |
+| Diagrams | Draw in TikZ or pgfplots (or save under `figures/`). |
 | Applications | Connect each idea to a real system. |
-| References | Cite original papers, IEEE publications, 3GPP specifications and ITU recommendations; add entries to `shared/references.bib`. |
+| References | Cite original papers, IEEE publications, 3GPP specifications and ITU recommendations; add entries to `references/references.bib`. |
 | Exercises | Increasing difficulty; answers to a selection at the chapter end. |
-| Code | Short, runnable listings in `volumes/volNN/code/`, included with `\lstinputlisting{\dcvolpath/code/...}`. |
+| Code | Short, runnable listings in `code/`, included with `\lstinputlisting{code/...}`. |
 
 ## 4. Technical currency (standards and emerging technology)
 Every statement about a standard, release or emerging technology is dated and
 cited, and is labelled with exactly one maturity level:
 commercially deployed, published standard, under standardisation,
 experimentally demonstrated, or research proposal. Use the `techstatus` box.
-Re-check these statements before a volume is finalised.
+Re-check these statements before the volume is finalised.
 
 ## 5. Style
 Simple language, British spelling, no filler, all mathematics in LaTeX, do not

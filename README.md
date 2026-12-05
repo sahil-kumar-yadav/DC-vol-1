@@ -1,77 +1,53 @@
 # Digital Communication: From First Principles to 6G
+## Volume 1 — Introduction to Digital Communication: From Information to Bits
 
-A ten-volume textbook on digital and wireless communication, written in LaTeX.
-It starts from "what is a bit" and builds up to OFDM, MIMO, 5G and the emerging
-6G. No prior knowledge of electronics or communication engineering is assumed.
+One Overleaf/LaTeX project. It starts from "what is a bit" and assumes no
+background in electronics or communication engineering.
 
-## Status
+**Status:** Chapters 1–3 drafted (of 24). See [`docs/Outline.md`](docs/Outline.md).
 
-| Vol | Title | Part | Status |
-|-----|-------|------|--------|
-| 1 | Introduction to Digital Communication: From Information to Bits | I | Chapters 1-3 drafted (of 24) |
-| 2 | Mathematics and Physics for Communication Engineers | II | Planned |
-| 3 | Signals and Systems: The Language of Communication | II | Planned |
-| 4 | Digital Communication: From Baseband to Detection | III | Planned |
-| 5 | Information Theory and Error-Control Coding | IV | Planned |
-| 6 | Advanced Digital Communication and Physical-Layer Design | IV | Planned |
-| 7 | Wireless Communication, Propagation and RF Systems | V | Planned |
-| 8 | Cellular Communication: From 1G to 5G-Advanced | V | Planned |
-| 9 | Communication Ecosystems and Specialized Networks | V | Planned |
-| 10 | Advanced Wireless Communication, 6G and Research Frontiers | VI | Planned |
+## Build
 
-The full chapter list is in [`docs/Master_Syllabus.md`](docs/Master_Syllabus.md);
-each volume also has its own `volumes/volNN/outline.md` with chapter status.
+- **Overleaf:** import this repository. The main document is `main.tex`
+  (compiler: pdfLaTeX). `latexmkrc` is picked up automatically.
+- **Locally:** `make` (or `latexmk -pdf main.tex`). `make clean` removes
+  auxiliary files; `make release` copies the PDF to `releases/`.
 
-## Repository layout
+## Layout
 
 ```
-Volume_01.tex ... Volume_10.tex   master file of each volume (compile one of these)
-shared/
-  preamble.tex                    packages, typography, teaching boxes, notation macros
-  titlepage.tex                   title page (uses volume settings)
-  notation.tex                    notation register (grows volume by volume)
-  bibliography.tex                reference list
-  references.bib                  one BibTeX database for the whole series
-volumes/volNN/
-  chapters/chapters.tex           the chapter list of the volume
-  chapters/chNN.tex               one file per chapter
-  frontmatter/preface.tex         preface of the volume
-  code/  figures/  appendices/    Python/MATLAB labs, images, appendices
-  outline.md                      planned chapters and their status
-templates/chapter_template.tex    skeleton for a new chapter
-tools/new_chapter.py              creates a chapter from the template
-docs/                             master syllabus and writing standards
-releases/                         published PDFs (only place PDFs are tracked)
+main.tex                 master file (title page, front matter, chapters, references)
+preamble.tex             packages, typography, teaching boxes, notation macros
+frontmatter/             titlepage.tex, preface.tex, notation.tex (notation register)
+chapters/chapters.tex    the chapter list: one \input line per chapter
+chapters/chNN.tex        one file per chapter
+code/                    Python labs used by the chapters
+figures/                 images (diagrams are drawn in TikZ/pgfplots inside the chapters)
+appendices/              appendices
+references/references.bib   BibTeX database
+templates/chapter_template.tex   skeleton for a new chapter
+tools/new_chapter.py     creates a chapter from the template
+docs/                    Outline.md (chapter status) and Writing_Standards.md
+releases/                published PDFs (the only place PDFs are tracked)
 ```
-
-All paths inside the LaTeX files are relative to the **repository root**, so a
-volume always compiles from the root, both locally and on Overleaf.
-
-## Building
-
-- **Overleaf:** import this repository (or upload it as a zip), then set the
-  main document to the volume you want, for example `Volume_01.tex`.
-  Compiler: pdfLaTeX. `latexmkrc` is picked up automatically.
-- **Locally:** `make vol1` (or `latexmk -pdf Volume_01.tex`). `make all` builds
-  every volume, `make clean` removes auxiliary files,
-  `make release V=1` builds Volume 1 and copies the PDF to `releases/`.
 
 ## Writing a new chapter
 
 ```
-python3 tools/new_chapter.py 1 4
+python3 tools/new_chapter.py 4
 ```
 
-This creates `volumes/vol01/chapters/ch04.tex` from the template, takes the title
-from the outline, switches on its `\input` line in `chapters.tex`, and marks the
-chapter as Draft. Then fill in the template sections. Follow
-[`docs/Writing_Standards.md`](docs/Writing_Standards.md).
+Creates `chapters/ch04.tex` from the template (title taken from
+`docs/Outline.md`), switches on its `\input` line in `chapters/chapters.tex`, and
+marks it as Draft. Without the script: copy `templates/chapter_template.tex` to
+`chapters/chNN.tex` and add `\input{chapters/chNN}` to `chapters/chapters.tex`.
+Follow [`docs/Writing_Standards.md`](docs/Writing_Standards.md).
 
-## Project settings
+## Settings
 
-Author name, draft number and date are set once, at the top of
-`shared/preamble.tex` (`\dcauthor`, `\dcdraft`, `\dcdate`). Each volume's
-title, subtitle and folder are set at the top of its master file.
+- Author name, draft number and date: top of `preamble.tex`
+  (`\dcauthor`, `\dcdraft`, `\dcdate`).
+- Volume title and subtitle: top of `main.tex`.
 
 ## Teaching boxes
 
