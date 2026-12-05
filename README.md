@@ -1,11 +1,10 @@
 # Digital Communication: From First Principles to 6G
-## Volume 2 — Mathematics and Physics for Communication Engineers
+## Volume 1 — Introduction to Digital Communication: From Information to Bits
 
-One Overleaf/LaTeX project. It starts from fractions and percentages and assumes no
-engineering mathematics. This repository holds the volume currently being built.
-Volume 1 is preserved on branch `volume1` and tag `vol1-complete`.
+One Overleaf/LaTeX project. It starts from "what is a bit" and assumes no
+background in electronics or communication engineering.
 
-**Status:** Volume 2: Chapters 1–5 drafted (of 26); Batch 1 (Chapters 1–5) complete. See [`docs/Outline.md`](docs/Outline.md).
+**Status:** Chapters 1–24 drafted (of 24). See [`docs/Outline.md`](docs/Outline.md).
 
 ## Build
 

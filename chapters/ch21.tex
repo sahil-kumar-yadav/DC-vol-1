@@ -1,0 +1,269 @@
+\chapter{Bit Rate, Symbol Rate and Data Rate}
+\label{ch:rates}
+
+\begin{prerequisites}
+Chapter~\ref{ch:one-bit} (polar signalling and $T_b$), Chapter~\ref{ch:transmitter-channel-receiver} (modulation), and the logarithm of Chapter~\ref{ch:information}.
+\end{prerequisites}
+
+\begin{learningobjectives}
+After studying this chapter you should be able to:
+\begin{enumerate}
+    \item Distinguish bit rate, symbol rate (baud) and net data rate, and convert between them.
+    \item Derive $R_b = R_s\log_2 M$ for an $M$-ary signal set.
+    \item Build a Gray-coded multilevel mapping and explain why Gray coding is used.
+    \item Explain why sending more bits per symbol needs a better SNR.
+    \item Compute the net data rate after coding and protocol overhead, and the spectral efficiency.
+\end{enumerate}
+\end{learningobjectives}
+
+\section{Three Different Rates}
+\label{sec:three-rates}
+
+When someone says ``this link runs at 100 Mbit/s'', which number do they mean? There are three different numbers, and mixing them up is a very common source of confusion.
+
+\begin{definition}[Rates]
+\begin{itemize}
+    \item The \emph{symbol rate} $R_s$ (in symbols per second, also called \emph{baud}) is how many distinct waveform pieces the transmitter sends per second. One symbol lasts $T_s=1/R_s$.
+    \item The \emph{bit rate} (or gross bit rate) $R_b$ (in bit/s) is how many bits per second the modulator accepts and sends, including all protection and overhead bits.
+    \item The \emph{net data rate} (or useful rate) is how many bits per second of the \emph{user's own data} arrive, after the protection and overhead bits are removed.
+\end{itemize}
+\end{definition}
+
+In Chapter~\ref{ch:one-bit} one bit was one symbol, so $R_b=R_s=1/T_b$. This chapter shows that one symbol can carry several bits, and that the net rate is always lower than the gross rate.
+
+\section{Several Bits in One Symbol}
+\label{sec:mary}
+
+Suppose the transmitter can choose among $M$ different waveforms (for example $M$ different voltage levels), each lasting $T_s$. How many bits can one symbol carry? A group of $k$ bits has $2^k$ different patterns. To tell all patterns apart, we need one symbol for each, so $M = 2^k$. Taking the logarithm to base $2$ gives the number of bits per symbol:
+\begin{equation}
+  k = \log_2 M \quad\text{bits per symbol.}
+  \label{eq:bits-per-symbol}
+\end{equation}
+In $1$ second the transmitter sends $R_s$ symbols, hence $R_s\log_2 M$ bits:
+\begin{keyresult}
+\begin{equation}
+  R_b = R_s \log_2 M, \qquad T_b = \frac{T_s}{\log_2 M}.
+  \label{eq:rb-rs-mary}
+\end{equation}
+Binary signalling ($M=2$) is the special case $R_b=R_s$.
+\end{keyresult}
+
+\begin{table}[H]
+\centering
+\caption{Bits per symbol and the bit rate at $R_s=1$~Msymbol/s.}
+\label{tab:mary}
+\begin{tabular}{@{}rrr@{}}
+\toprule
+$M$ & Bits per symbol $\log_2 M$ & $R_b$ at $1$~Msym/s \\
+\midrule
+2 & 1 & 1 Mbit/s \\
+4 & 2 & 2 Mbit/s \\
+8 & 3 & 3 Mbit/s \\
+16 & 4 & 4 Mbit/s \\
+64 & 6 & 6 Mbit/s \\
+256 & 8 & 8 Mbit/s \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{sanitycheck}
+Take $M=4$ and $R_s=1$~Msym/s. Each symbol carries $2$ bits, so $2$ Mbit/s. The bit duration is $T_b = T_s/2 = 0.5\ \mu$s, and $1/T_b=2$~Mbit/s. \emph{Both methods agree.} A second check: with $M=1$ (only one waveform) $\log_2 1 = 0$, so no information is carried, as it must be (Chapter~\ref{ch:information}).
+\end{sanitycheck}
+
+\paragraph{Four-level example.} A \emph{4-PAM} (pulse amplitude modulation) signal uses the four levels $-3,-1,+1,+3$ (in some unit). It carries two bits per symbol. \Cref{fig:pam4} shows the ten bits \texttt{0110001110} sent as five symbols: the bits are split in pairs, \texttt{01, 10, 00, 11, 10}, and each pair selects a level using the mapping of the next section. Ten bits take five symbol times instead of ten, so the same symbol rate carries twice the bit rate.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=1.5cm,y=0.55cm,>=stealth]
+\draw[->] (-0.2,0) -- (5.6,0) node[right,font=\scriptsize] {$t$};
+\draw[->] (0,-4.2) -- (0,4.4) node[above,font=\scriptsize] {level};
+\foreach \l in {-3,-1,1,3}{
+  \draw[gray!40,dashed] (0,\l) -- (5.2,\l);
+  \node[font=\scriptsize,left] at (0,\l) {$\l$};
+}
+\foreach \lev/\x in {-1/0,3/1,-3/2,1/3,3/4}{
+  \draw[blue!70!black,very thick] (\x,\lev) -- (\x+1,\lev);
+}
+\foreach \a/\b/\x in {-1/3/1,3/-3/2,-3/1/3,1/3/4}{
+  \draw[blue!70!black,very thick] (\x,\a) -- (\x,\b);
+}
+\foreach \p/\x in {01/0,10/1,00/2,11/3,10/4}{
+  \node[font=\ttfamily\scriptsize] at (\x+0.5,4.0) {\p};
+  \draw[gray!40,dashed] (\x,-3.7) -- (\x,3.6);
+}
+\draw[gray!40,dashed] (5,-3.7) -- (5,3.6);
+\draw[<->] (0,-3.9) -- (1,-3.9) node[midway,below,font=\scriptsize] {$T_s$};
+\end{tikzpicture}
+\caption{The bits \texttt{0110001110} sent as five 4-PAM symbols using the Gray mapping $00\to-3$, $01\to-1$, $11\to+1$, $10\to+3$.}
+\label{fig:pam4}
+\end{figure}
+
+\section{Gray Coding}
+\label{sec:gray}
+
+How should bit pairs be assigned to levels? The obvious choice is counting order, $00,01,10,11$ for $-3,-1,+1,+3$. But noise most often pushes a received level to a \emph{neighbouring} level. With counting order, the step from $01$ to $10$ changes \emph{two} bits, so one symbol error causes two bit errors.
+
+A \emph{Gray code} orders the patterns so that neighbouring patterns differ in exactly one bit:
+\[
+  00\to-3,\qquad 01\to-1,\qquad 11\to+1,\qquad 10\to+3 .
+\]
+Check: $00\to01$ changes one bit; $01\to11$ changes one bit; $11\to10$ changes one bit. The lab confirms this. With Gray coding the most likely symbol error (to a neighbour) produces just one bit error.
+
+\begin{chemlens}
+Think of a titration dial with four marked positions. If a slightly misread dial reading should corrupt only one digit of your notebook entry instead of two, you would number the positions in Gray order. The mapping does not reduce the number of misreadings; it reduces the damage each does.
+\end{chemlens}
+
+\section{The Price of More Bits per Symbol}
+\label{sec:price}
+
+If higher $M$ gave more bits for free, every system would use $M=1024$. The catch is noise. Suppose the transmitter's amplitude is limited to $\pm A$. Then $M$ equally spaced levels between $-A$ and $+A$ are separated by
+\begin{equation}
+  \text{spacing} = \frac{2A}{M-1},
+  \label{eq:spacing}
+\end{equation}
+because $M$ levels have $M-1$ gaps that together span $2A$. For $M=2$ the spacing is $2A$; for $M=4$ it is $2A/3$; for $M=8$ it is $2A/7$. A decision is wrong when noise exceeds half the spacing, so for an inner level, using the Gaussian tail $Q$ of Chapter~\ref{ch:one-bit}, the probability of falling on the wrong side of one threshold is $Q\bigl(\text{spacing}/(2\sigma)\bigr)$.
+
+\begin{workedexample}[Binary or four-level?]
+Let $A/\sigma=3$. \emph{Binary} ($M=2$): spacing $/2\sigma = A/\sigma=3$, so $P=Q(3)=0.00135$. \emph{4-PAM}: spacing $/2\sigma = A/(3\sigma)=1$, so the probability of crossing a given threshold is $Q(1)=0.159$. Doubling the bits per symbol makes errors about $100$ times more likely at the same power.
+\end{workedexample}
+
+\begin{sanitycheck}
+The two values come from \cref{tab:Q}: $Q(3)=0.00135$ and $Q(1)=0.158655$. Their ratio is about $118$. To get 4-PAM back to $Q(3)$ the spacing must again equal $6\sigma$, that is $2A'/3=6\sigma$, $A'=9\sigma$: the amplitude must be three times larger, a $9.5$~dB increase in power. \emph{Consistent with the spacing formula.}
+\end{sanitycheck}
+
+This is the central trade-off of digital communication: \emph{a higher rate per symbol needs a higher SNR}. Shannon's capacity formula (\cref{eq:shannon-preview}) states the exact limit; later volumes study 16-QAM, 64-QAM and beyond, which use two dimensions to place many points apart.
+
+\section{Bandwidth and Spectral Efficiency}
+\label{sec:spectral-eff}
+
+Symbols cannot be sent arbitrarily fast through a channel of limited bandwidth. A result due to Nyquist (1928) says a real baseband channel of bandwidth $W$ can carry at most $2W$ independent symbols per second; the proof belongs to Volume~4. In a practical passband system with bandwidth $B$ the symbol rate is
+\begin{equation}
+  R_s = \frac{B}{1+\alpha},
+  \label{eq:rs-bandwidth}
+\end{equation}
+where $\alpha$ (between $0$ and $1$) is the \emph{roll-off factor}, a pulse-shaping parameter that costs a little extra bandwidth to make the signal easier to receive. The bit rate per hertz is the \emph{spectral efficiency}:
+\begin{equation}
+  \eta = \frac{R_b}{B}\ \ \text{bit/s/Hz}.
+  \label{eq:spectral-efficiency}
+\end{equation}
+
+\begin{workedexample}[A 20 MHz channel]
+Take $B=20$~MHz and $\alpha=0.25$. Then $R_s=20/1.25=16$~Msym/s. With 64-QAM ($6$ bits per symbol), $R_b=16\times6=96$~Mbit/s and $\eta=96/20=4.8$ bit/s/Hz.
+\end{workedexample}
+
+\section{From Gross Rate to Net Rate}
+\label{sec:gross-net}
+
+The modulator's bit rate is not what the user sees. Between them sit error-protection (the channel code, Volume~6) and protocol overhead (headers, Chapter~\ref{ch:architectures}). If the code has rate $r$ (it sends $1/r$ coded bits for every data bit) and a fraction $h$ of the remaining bits is overhead, then
+\begin{equation}
+  R_{\mathrm{net}} = R_s \log_2 M \times r \times (1-h).
+  \label{eq:net-rate}
+\end{equation}
+
+\begin{workedexample}[From symbols to useful bits]
+$R_s=10$~Msym/s, 64-QAM, $r=3/4$, overhead $h=10\%$.
+Gross: $10\times6=60$~Mbit/s. After the code: $60\times\tfrac34=45$~Mbit/s. After overhead: $45\times0.9=40.5$~Mbit/s.
+Only $67.5\%$ of the gross rate is useful.
+\end{workedexample}
+
+\begin{sanitycheck}
+$0.75\times0.90=0.675$ and $0.675\times60=40.5$. \emph{Agreed.} The net rate cannot exceed the gross rate, because $r\le1$ and $1-h\le1$.
+\end{sanitycheck}
+
+\begin{chemlens}
+Gross rate is the theoretical yield, net rate the isolated yield: reaction conversion, work-up losses and purification each take a fraction, and the factors multiply.
+\end{chemlens}
+
+\section{A Short Computer Lab}
+\label{sec:lab21}
+
+\lstinputlisting[caption={Bits per symbol, Gray mapping, and net rate.},label={lst:rates}]{code/ch21_rates.py}
+
+Expected output:
+\begin{lstlisting}[language={},numbers=none,frame=single]
+  M   bits/symbol   bit rate at 1 Msym/s (Mbit/s)
+  2         1            1.0
+  4         2            2.0
+  8         3            3.0
+ 16         4            4.0
+ 64         6            6.0
+256         8            8.0
+
+bits   : 0110001110
+pairs  : ['01', '10', '00', '11', '10']
+levels : [-1, 3, -3, 1, 3]
+10 bits sent in 5 symbols
+decoded: 0110001110
+level step between neighbours differs in one bit: True
+
+symbol rate 10 Msym/s, 64-QAM, code rate 3/4, 10% overhead
+gross bit rate  : 60.0 Mbit/s
+after coding    : 45.0 Mbit/s
+net data rate   : 40.5 Mbit/s
+
+B = 20 MHz, roll-off 0.25: Rs = 16.0 Msym/s
+64-QAM bit rate = 96.0 Mbit/s, efficiency = 4.80 bit/s/Hz
+  1 Mbit/s: Tb = 1.000 us
+100 Mbit/s: Tb = 0.010 us
+  1 Gbit/s: Tb = 0.001 us
+\end{lstlisting}
+
+\begin{chaptertakeaway}
+\begin{itemize}
+    \item Symbol rate $R_s$ (baud), gross bit rate $R_b$ and net data rate are three different quantities.
+    \item $R_b=R_s\log_2 M$.
+    \item Gray coding makes neighbouring levels differ in one bit, so the most likely symbol error causes one bit error.
+    \item More bits per symbol means closer levels and therefore more errors at the same power.
+    \item $R_s=B/(1+\alpha)$, $\eta=R_b/B$, and $R_{\mathrm{net}}=R_s\log_2M\cdot r\cdot(1-h)$.
+\end{itemize}
+\end{chaptertakeaway}
+
+\section*{Exercises}
+\addcontentsline{toc}{section}{Exercises}
+
+\exercise[Warm-up] How many bits does one symbol carry for $M=256$? At $R_s=5$~Msym/s, what is $R_b$?
+
+\exercise[Warm-up] How many symbols are needed to carry $10$ bits per symbol?
+
+\exercise[Calculation] A link must carry $48$~Mbit/s using 16-QAM. What symbol rate is needed?
+
+\exercise[Calculation] Using the Gray mapping of this chapter, map the bits \texttt{1110} to 4-PAM levels.
+
+\exercise[Calculation] $R_s=20$~Msym/s, 16-QAM, code rate $1/2$, overhead $20\%$. Find the gross rate and the net rate.
+
+\exercise[Calculation] A channel has $B=10$~MHz and roll-off $\alpha=0.5$. With QPSK ($2$ bits per symbol), find $R_s$, $R_b$ and $\eta$.
+
+\exercise[Calculation] For 4-PAM with peak amplitude $A=1$ find the level spacing, and compare with binary signalling.
+
+\exercise[Concept] Why can the baud rate and the bit rate of the same link differ?
+
+\exercise[Concept] Explain why Gray coding reduces the bit error rate even though it does not change the symbol error rate.
+
+\exercise[Lab] Change the Gray table in the program to counting order ($00\to-3$, $01\to-1$, $10\to+1$, $11\to+3$) and count how many neighbouring pairs differ in more than one bit.
+
+\section*{Answers to Selected Exercises}
+\addcontentsline{toc}{section}{Answers to Selected Exercises}
+
+\textbf{21.1:} $\log_2256=8$ bits; $R_b=5\times8=40$~Mbit/s.
+
+\textbf{21.2:} $M=2^{10}=1024$.
+
+\textbf{21.3:} $R_s=48/4=12$~Msym/s.
+
+\textbf{21.4:} Pairs \texttt{11} and \texttt{10}: $11\to+1$, $10\to+3$.
+
+\textbf{21.5:} Gross $20\times4=80$~Mbit/s. Net $80\times\tfrac12\times0.8=32$~Mbit/s.
+
+\textbf{21.6:} $R_s=10/1.5=6.67$~Msym/s, $R_b=13.3$~Mbit/s, $\eta=1.33$ bit/s/Hz.
+
+\textbf{21.7:} Spacing $2A/(M-1)=2/3\approx0.667$ for $M=4$, against $2$ for $M=2$: three times smaller.
+
+\textbf{21.8:} A symbol may carry several bits, so $R_b=R_s\log_2M\ge R_s$; they are equal only for binary signalling.
+
+\textbf{21.9:} A symbol error usually moves the decision to a neighbouring level. Gray coding makes neighbours differ in one bit, so each such symbol error flips only one bit, while the number of symbol errors is unchanged.
+
+\textbf{21.10:} In counting order, the step $01\to10$ changes two bits, so one of the three neighbouring pairs fails the test.
+
+\section*{Further Reading}
+\addcontentsline{toc}{section}{Further Reading}
+Pulse shaping, the roll-off factor and the Nyquist limit are derived in Volume~4. The constellations of 16-QAM, 64-QAM and 256-QAM, used by Wi-Fi and 5G, and their error rates, follow in the volumes on digital modulation.

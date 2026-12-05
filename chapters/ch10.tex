@@ -1,0 +1,343 @@
+\chapter{Text Representation: ASCII and Unicode}
+\label{ch:text-ascii-unicode}
+
+\begin{prerequisites}
+Chapter~\ref{ch:number-systems-oct-hex} (hexadecimal) and Chapter~\ref{ch:representation} (a bit pattern has meaning only through a format).
+\end{prerequisites}
+
+\begin{learningobjectives}
+After studying this chapter you should be able to:
+\begin{enumerate}
+    \item Explain why text must be turned into numbers, and what a \emph{character code} is.
+    \item Read the ASCII table: its size, its layout, and the patterns in the codes for digits and letters.
+    \item Use the bit-$5$ rule to switch between upper and lower case.
+    \item Explain what Unicode adds, and distinguish a \emph{code point} from an \emph{encoding}.
+    \item Encode and decode a character in UTF-8 by hand.
+    \item Explain why the length of a text in bytes can differ from its length in characters, and why wrong decoding produces garbled text.
+\end{enumerate}
+\end{learningobjectives}
+
+\section{Letters as Numbers}
+\label{sec:letters}
+
+A message such as ``HI'' (the example of Chapter~\ref{ch:what-is-communication}) is made of symbols, but a communication system carries bits. We need a rule that turns every symbol into a unique number, and then the number into bits using the methods of Chapter~\ref{ch:binary-number-system}.
+Such a rule is a \emph{character code}: a table that assigns a whole number, the \emph{code}, to each character. Sender and receiver must use the same table, exactly as the format discussion of Chapter~\ref{ch:representation} demands.
+
+\paragraph{How many bits per character?} If the code uses $n$ bits, it can distinguish $2^n$ characters. To distinguish $N$ characters we need $n\ge\log_2 N$ bits, a result we met in Chapter~\ref{ch:information}.
+The $26$ letters of the English alphabet alone need $\lceil\log_2 26\rceil = 5$ bits. Adding both cases, ten digits, punctuation and control signals pushes the requirement to $7$ bits.
+
+\section{Early Codes}
+\label{sec:early-codes}
+
+Morse's telegraph code, used from the 1830s and 1840s onwards, assigned shorter sequences of dots and dashes to common letters. This idea, giving frequent symbols short codes, returns in Volume~5 as compression.
+In the 1870s \'Emile Baudot introduced a five-bit code for printing telegraphs. Five bits give only $2^5 = 32$ patterns, too few for letters and digits together, so special \emph{shift} codes switched the receiver between a letters table and a figures table.
+This is the same trick as the shift key of a keyboard. Shifts work, but a corrupted shift code garbles everything after it, a weakness that later designs avoided.
+
+\section{ASCII}
+\label{sec:ascii}
+
+The \emph{American Standard Code for Information Interchange} (ASCII) was first published in 1963 as a seven-bit code. Seven bits give $2^7 = 128$ codes, numbered $0$ to $127$. Its layout is carefully organised.
+
+\begin{table}[H]
+\centering
+\caption{Layout of the $128$ ASCII codes.}
+\label{tab:ascii-layout}
+\begin{tabularx}{\textwidth}{@{}llY@{}}
+\toprule
+Codes (decimal) & Codes (hex) & Contents \\
+\midrule
+0--31   & \texttt{00}--\texttt{1F} & Control codes (not printed), such as \texttt{LF} $=10$, \texttt{CR} $=13$, \texttt{TAB} $=9$, \texttt{ESC} $=27$ \\
+32      & \texttt{20}               & Space \\
+33--47  & \texttt{21}--\texttt{2F} & Punctuation and symbols \\
+48--57  & \texttt{30}--\texttt{39} & Digits \texttt{0} to \texttt{9} \\
+58--64  & \texttt{3A}--\texttt{40} & More punctuation \\
+65--90  & \texttt{41}--\texttt{5A} & Upper-case letters \texttt{A} to \texttt{Z} \\
+91--96  & \texttt{5B}--\texttt{60} & Brackets and symbols \\
+97--122 & \texttt{61}--\texttt{7A} & Lower-case letters \texttt{a} to \texttt{z} \\
+123--126 & \texttt{7B}--\texttt{7E} & Braces and symbols \\
+127     & \texttt{7F}               & Delete \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+A \emph{control code} is a character that does not print but commands the device: \texttt{LF} (line feed) moves to the next line, \texttt{CR} (carriage return) moves to the start of the line, \texttt{NUL} ($0$) means ``nothing''.
+
+\begin{table}[H]
+\centering
+\caption{Some ASCII codes in decimal, hexadecimal and binary.}
+\label{tab:ascii-samples}
+\begin{tabular}{@{}crrl@{}}
+\toprule
+Character & Decimal & Hex & Binary (8 bits) \\
+\midrule
+\texttt{A} & 65  & \texttt{0x41} & \texttt{01000001} \\
+\texttt{Z} & 90  & \texttt{0x5A} & \texttt{01011010} \\
+\texttt{a} & 97  & \texttt{0x61} & \texttt{01100001} \\
+\texttt{z} & 122 & \texttt{0x7A} & \texttt{01111010} \\
+\texttt{0} & 48  & \texttt{0x30} & \texttt{00110000} \\
+\texttt{9} & 57  & \texttt{0x39} & \texttt{00111001} \\
+space      & 32  & \texttt{0x20} & \texttt{00100000} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{workedexample}[The message HI as bits]
+\texttt{H} $= 72 = \texttt{0x48} = 01001000$ and \texttt{I} $= 73 = \texttt{0x49} = 01001001$. The two-character message therefore becomes the $16$ bits
+\texttt{01001000\,01001001}. This is the bit stream used for the examples of Chapter~\ref{ch:what-is-communication}.
+\end{workedexample}
+
+\paragraph{Why eight bits?} Storage and networks work in bytes of eight bits, so each seven-bit ASCII code is normally stored in a byte whose top bit is $0$. In some links the spare bit was used for the parity bit of Chapter~\ref{ch:binary-arithmetic-logic}.
+
+\subsection{Patterns that Make ASCII Convenient}
+
+\paragraph{Digits.} The code of the character for digit $d$ is $48 + d = \texttt{0x30}+d$. So the \emph{value} of a digit character is its code minus $48$:
+\[
+  \texttt{'7'} - \texttt{'0'} = 55 - 48 = 7 .
+\]
+
+\paragraph{Case.} Compare the codes of \texttt{A} and \texttt{a}:
+\[
+  \texttt{A} = 01\underline{0}00001_2, \qquad \texttt{a} = 01\underline{1}00001_2 .
+\]
+They differ only in the bit worth $32 = 2^5$ (bit $5$, counting from $0$ at the right). The same holds for every letter, because the upper-case block starts at $65=64+1$ and the lower-case block at $97=64+32+1$, exactly $32$ higher.
+
+\begin{keyresult}
+\textbf{Bit-5 rule for ASCII letters:} setting bit $5$ (OR with \texttt{0x20}) turns an upper-case letter into lower case, and clearing it (AND with the complement of \texttt{0x20}) turns lower case into upper case.
+\end{keyresult}
+
+\begin{sanitycheck}
+\texttt{K} $= 75 = 01001011_2$. OR with $00100000_2$ gives $01101011_2 = 107$, which is \texttt{k}. Using decimal: $75+32 = 107$. \emph{Agreed.} The lab output in \cref{sec:lab10} shows the same.
+\end{sanitycheck}
+
+\begin{chemlens}
+A chemical formula such as \texttt{CO2} is, to a computer, three codes: $\texttt{0x43},\ \texttt{0x4F},\ \texttt{0x32}$. The letter \texttt{O} (code $79$) and the digit \texttt{0} (code $48$) are completely different characters even though they look alike in some typefaces.
+Typing the letter instead of the digit in a data file is a classic source of ``unreadable number'' errors.
+\end{chemlens}
+
+\section{The Limits of ASCII}
+\label{sec:ascii-limits}
+
+ASCII has no accented letters, no euro sign, no degree sign, no Greek letters, and nothing for Hindi, Chinese or Arabic. Once eight-bit bytes became standard, the spare $128$ codes ($128$ to $255$) were used for extra characters, but there was room for only one small alphabet at a time.
+Different regions defined different tables for these upper codes; one widely used table, \emph{Latin-1}, covers Western European languages. A file written with one table and read with another displays the wrong characters. This was the reason for a better solution.
+
+\section{Unicode}
+\label{sec:unicode}
+
+\emph{Unicode} \citep{unicode} is a single catalogue that gives every character of every writing system its own number. A character's number in this catalogue is its \emph{code point}, written as \texttt{U+} followed by hexadecimal digits:
+\texttt{U+0041} is \texttt{A}, \texttt{U+00E9} is \'e, \texttt{U+20AC} is the euro sign and \texttt{U+0905} is the Devanagari letter A. The first $128$ code points are identical to ASCII, so ASCII text is already valid Unicode.
+
+The code points run from $0$ to \texttt{U+10FFFF}. That makes $17\times65\,536 = 1\,114\,112$ possible code points, since the catalogue is organised in $17$ blocks (``planes'') of $2^{16} = 65\,536$ code points each.
+Not all of these are assigned to characters, and the set of assigned characters grows with each version of the standard.
+
+\paragraph{Code point versus encoding.} A code point is just a number in the catalogue. How that number is turned into bytes for storage or transmission is a separate decision, called an \emph{encoding}. Several encodings exist; by far the most widely used on the web and in files is UTF-8.
+
+\section{UTF-8}
+\label{sec:utf8}
+
+\emph{UTF-8} \citep{rfc3629} encodes each code point in one to four bytes. The design goals were that ASCII should stay unchanged and that a program should be able to find the start of a character from any position in the data.
+
+\begin{table}[H]
+\centering
+\caption{The UTF-8 encoding rules. The letters $x$ mark the bits of the code point.}
+\label{tab:utf8}
+\begin{tabular}{@{}lcl@{}}
+\toprule
+Code points & Payload bits & Byte pattern \\
+\midrule
+\texttt{U+0000}--\texttt{U+007F}   & 7  & \texttt{0xxxxxxx} \\
+\texttt{U+0080}--\texttt{U+07FF}   & 11 & \texttt{110xxxxx 10xxxxxx} \\
+\texttt{U+0800}--\texttt{U+FFFF}   & 16 & \texttt{1110xxxx 10xxxxxx 10xxxxxx} \\
+\texttt{U+10000}--\texttt{U+10FFFF} & 21 & \texttt{11110xxx 10xxxxxx 10xxxxxx 10xxxxxx} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The rules are easy to read once you know the idea. In the \emph{first} byte, the number of leading ones tells the total length ($0$ means one byte, $110$ two bytes, $1110$ three, $11110$ four). Every other byte is a \emph{continuation byte} and starts with $10$.
+The remaining bits are \emph{payload} that carry the code point. The payload sizes ($7$, $11$, $16$, $21$ bits) are just the number of $x$ positions: for example $5+6 = 11$ and $4+6+6 = 16$. The last row can hold $2^{21} = 2\,097\,152$ values, more than the $1\,114\,112$ code points that exist.
+
+\paragraph{Encoding steps.} (1) Write the code point in binary. (2) Choose the row of \cref{tab:utf8} with enough payload bits. (3) Pad the code point with leading zeros to fill all the $x$ positions. (4) Fill the pattern and convert each byte to hex.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,>=stealth,
+  src/.style={draw,minimum height=0.8cm,fill=blue!8,font=\ttfamily\small},
+  byt/.style={draw,minimum height=0.8cm,font=\ttfamily\small}]
+\node[src,minimum width=2.0cm] (g1) at (0,2.2)   {0010};
+\node[src,minimum width=2.8cm] (g2) at (3.6,2.2) {000010};
+\node[src,minimum width=2.8cm] (g3) at (7.2,2.2) {101100};
+\node[font=\scriptsize,left] at (-1.2,2.2) {\texttt{U+20AC}:};
+\node[byt,minimum width=3.4cm] (b1) at (0,0.2)   {\textcolor{red!70!black}{1110}\textcolor{blue!70!black}{0010}};
+\node[byt,minimum width=3.4cm] (b2) at (3.6,0.2) {\textcolor{red!70!black}{10}\textcolor{blue!70!black}{000010}};
+\node[byt,minimum width=3.4cm] (b3) at (7.2,0.2) {\textcolor{red!70!black}{10}\textcolor{blue!70!black}{101100}};
+\draw[->] (g1.south) -- (b1.north);
+\draw[->] (g2.south) -- (b2.north);
+\draw[->] (g3.south) -- (b3.north);
+\node[font=\small] at (0,-0.6)   {\texttt{E2}};
+\node[font=\small] at (3.6,-0.6) {\texttt{82}};
+\node[font=\small] at (7.2,-0.6) {\texttt{AC}};
+\node[font=\scriptsize,left] at (-1.2,0.2) {bytes:};
+\node[font=\scriptsize,red!70!black,right] at (9.0,0.45) {header bits};
+\node[font=\scriptsize,blue!70!black,right] at (9.0,-0.05) {payload bits};
+\end{tikzpicture}
+\caption{Encoding the euro sign \texttt{U+20AC} $=0010\,0000\,1010\,1100_2$ in UTF-8. The $16$ bits are split $4+6+6$ and placed into the three-byte pattern. The result is \texttt{E2 82 AC}.}
+\label{fig:utf8}
+\end{figure}
+
+\begin{workedexample}[Encoding \'e and decoding \texttt{E2 82 B9}]
+\emph{Encode} \'e $=\texttt{U+00E9}$. In binary $\texttt{E9} = 11101001$ (8 bits). This is above \texttt{7F}, so we need the two-byte row with $11$ payload bits. Pad to $11$ bits: $00011101001$, and split $5+6$: $00011\,|\,101001$.
+The bytes are $110\,00011 = \texttt{C3}$ and $10\,101001 = \texttt{A9}$. So \'e is \texttt{C3 A9}.
+
+\emph{Decode} \texttt{E2 82 B9}. The first byte \texttt{E2} $=11100010$ starts with $1110$, so the code point has three bytes and $16$ payload bits. Strip the headers: \texttt{E2} gives $0010$, \texttt{82} $=10\,000010$ gives $000010$, and \texttt{B9} $=10\,111001$ gives $111001$.
+Joined: $0010\,000010\,111001 = 0010\,0000\,1011\,1001_2 = \texttt{0x20B9}$, which is the Indian rupee sign.
+\end{workedexample}
+
+\begin{sanitycheck}
+Python's own encoder gives the same bytes: \'e $\to$ \texttt{c3 a9}, euro sign $\to$ \texttt{e2 82 ac}, rupee sign $\to$ \texttt{e2 82 b9} (see \cref{sec:lab10}). \emph{Agreed with the hand calculation.}
+\end{sanitycheck}
+
+\paragraph{Two useful properties.} First, ASCII characters keep their one-byte codes, so any ASCII file is valid UTF-8. Second, the code is \emph{self-synchronising}: continuation bytes always start with $10$, and no first byte does, so a receiver that loses its place can find the next character start by skipping bytes that begin with $10$.
+There is also no byte-order question as in Chapter~\ref{ch:representation}, because UTF-8 is defined as a sequence of bytes.
+
+\begin{table}[H]
+\centering
+\caption{UTF-8 encodings of some characters, as produced by the lab program.}
+\label{tab:utf8-samples}
+\begin{tabular}{@{}llrl@{}}
+\toprule
+Character & Code point & Bytes & UTF-8 (hex) \\
+\midrule
+\texttt{H} & \texttt{U+0048} & 1 & \texttt{48} \\
+\'e & \texttt{U+00E9} & 2 & \texttt{C3 A9} \\
+degree sign & \texttt{U+00B0} & 2 & \texttt{C2 B0} \\
+micro sign & \texttt{U+00B5} & 2 & \texttt{C2 B5} \\
+Greek mu & \texttt{U+03BC} & 2 & \texttt{CE BC} \\
+euro sign & \texttt{U+20AC} & 3 & \texttt{E2 82 AC} \\
+rupee sign & \texttt{U+20B9} & 3 & \texttt{E2 82 B9} \\
+Devanagari A & \texttt{U+0905} & 3 & \texttt{E0 A4 85} \\
+\raisebox{-0.1ex}{\textbf{\small(smiling face)}} & \texttt{U+1F600} & 4 & \texttt{F0 9F 98 80} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Characters Versus Bytes}
+\label{sec:chars-bytes}
+
+With ASCII, one character is always one byte. With UTF-8 that is no longer true, and the difference matters whenever a message size is counted in bits. In the lab: ``Hi'' has $2$ characters and $2$ bytes; ``na\"ive'' has $5$ characters but $6$ bytes (because the letter \"i with two dots needs two); and a Hindi word of six code points (the greeting ``namaste'') has $18$ bytes ($3$ bytes each).
+The number of bits sent is $8$ times the number of bytes, so the same-length text can cost very different amounts of bandwidth in different scripts. Compression (Volume~5) reduces this cost.
+
+\paragraph{Garbled text.} If bytes are decoded with the wrong table, the result is nonsense (``mojibake''). The two bytes \texttt{C3 A9} are \'e in UTF-8. Read as Latin-1, each byte becomes one character: \texttt{C3} is \~{A} and \texttt{A9} is \copyright{}, so \'e appears as ``\~{A}\copyright{}''.
+The bits did not change; only the decoding rule did, just as in Chapter~\ref{ch:representation}.
+
+\begin{commonmistake}
+Counting characters when you meant bytes, or the reverse. A field limited to $20$ bytes holds $20$ English letters but only about $6$ or $7$ Devanagari characters. Always state which unit a limit refers to.
+\end{commonmistake}
+
+\section{Why Units and Symbols Need Care}
+\label{sec:units}
+
+Scientific text uses symbols that look the same but are different characters. The prefix ``micro'' appears as \textmu{} (\texttt{U+00B5}, the \emph{micro sign}) and as $\mu$ (\texttt{U+03BC}, the \emph{Greek small letter mu}). They look nearly identical, but their codes are different (UTF-8 \texttt{C2 B5} versus \texttt{CE BC}, \cref{tab:utf8-samples}).
+A program that searches a data file for ``\textmu{}m'' written with one character will miss ``$\mu$m'' written with the other. The degree sign (\texttt{U+00B0}) is also not the same as the letter \texttt{o} or the digit \texttt{0}, and a subscript two (\texttt{U+2082}) in $\mathrm{H_2O}$ takes three bytes, where a plain \texttt{2} takes one.
+Consistent encoding is a real part of data quality in laboratory and plant records.
+
+\section{A Short Computer Lab}
+\label{sec:lab10}
+
+\lstinputlisting[caption={ASCII, Unicode and UTF-8 in Python.},label={lst:text}]{code/ch10_text.py}
+
+Expected output:
+\begin{lstlisting}[language={},numbers=none,frame=single]
+'A'   =  65 = 0x41 = 01000001
+'Z'   =  90 = 0x5a = 01011010
+'a'   =  97 = 0x61 = 01100001
+'z'   = 122 = 0x7a = 01111010
+'0'   =  48 = 0x30 = 00110000
+'9'   =  57 = 0x39 = 00111001
+' '   =  32 = 0x20 = 00100000
+
+'K' | 0x20 -> k   'k' & ~0x20 -> K
+'7' - '0' = 7
+
+U+0048  1 byte(s)  48            01001000
+U+00E9  2 byte(s)  c3 a9         11000011 10101001
+U+00B0  2 byte(s)  c2 b0         11000010 10110000
+U+00B5  2 byte(s)  c2 b5         11000010 10110101
+U+03BC  2 byte(s)  ce bc         11001110 10111100
+U+20AC  3 byte(s)  e2 82 ac      11100010 10000010 10101100
+U+20B9  3 byte(s)  e2 82 b9      11100010 10000010 10111001
+U+0905  3 byte(s)  e0 a4 85      11100000 10100100 10000101
+U+1F600  4 byte(s)  f0 9f 98 80   11110000 10011111 10011000 10000000
+'Hi': 2 characters, 2 bytes
+'na\xefve': 5 characters, 6 bytes
+'\u0928\u092e\u0938\u094d\u0924\u0947': 6 characters, 18 bytes
+
+bytes c3 a9 read as Latin-1 -> '\xc3\xa9'
+'\u20ac' U+20AC
+\end{lstlisting}
+
+\begin{chaptertakeaway}
+\begin{itemize}
+    \item A character code assigns a number to every character; $n$ bits can distinguish $2^n$ characters.
+    \item ASCII (1963) uses $7$ bits for $128$ codes: control codes $0$--$31$, digits from $48$, capitals from $65$, lower case from $97$. Digit value $=$ code $-48$; upper and lower case differ in bit $5$ (value $32$).
+    \item Unicode gives every character a code point \texttt{U+0000} to \texttt{U+10FFFF}; an encoding turns code points into bytes.
+    \item UTF-8 uses $1$ to $4$ bytes: the leading ones of the first byte give the length and continuation bytes start with $10$. ASCII is unchanged.
+    \item Length in characters is not length in bytes. Decoding with the wrong table produces garbled text although the bits are intact.
+    \item Look-alike symbols (\textmu{} versus $\mu$) are different codes; use one consistently.
+\end{itemize}
+\end{chaptertakeaway}
+
+\section*{Exercises}
+\addcontentsline{toc}{section}{Exercises}
+
+\exercise[Warm-up] Give the ASCII code of \texttt{B}, \texttt{b}, \texttt{5} and the space character in decimal, hexadecimal and $8$-bit binary.
+
+\exercise[Warm-up] Write the text \texttt{Hi!} as ASCII bytes in hexadecimal.
+
+\exercise[Calculation] Decode the ASCII bytes \texttt{43 4F 32}.
+
+\exercise[Calculation] Use the bit-$5$ rule to convert \texttt{WATER} to lower case. Give the hexadecimal code of \texttt{W} before and after.
+
+\exercise[Calculation] How many different characters can be represented with $7$ bits? with $8$ bits? with $5$ bits? How many bits are needed for $300$ different characters?
+
+\exercise[Calculation] Encode the degree sign (\texttt{U+00B0}) and the micro sign (\texttt{U+00B5}) in UTF-8. Show the payload bits.
+
+\exercise[Calculation] Encode the Greek letter $\mu$ (\texttt{U+03BC}) in UTF-8 and explain why its bytes differ from those of the micro sign.
+
+\exercise[Calculation] Decode the UTF-8 bytes \texttt{E2 82 B9}. State the code point.
+
+\exercise[Calculation] How many characters and how many bytes (UTF-8) has the text H$_2$O? The subscript two is \texttt{U+2082}.
+
+\exercise[Concept] Why was UTF-8 designed so that ASCII text is unchanged? Give two practical benefits.
+
+\exercise[Concept] Why do ``\~{A}\copyright{}'' characters appear when a UTF-8 text is shown with a Latin-1 decoder?
+
+\exercise[Lab] Write a function that encodes a code point into UTF-8 bytes using the rules of \cref{tab:utf8}, without using the built-in encoder, and test it against the built-in encoder for all characters in the lab program.
+
+\section*{Answers to Selected Exercises}
+\addcontentsline{toc}{section}{Answers to Selected Exercises}
+
+\textbf{10.1:} \texttt{B}: $66$, \texttt{0x42}, \texttt{01000010}. \texttt{b}: $98$, \texttt{0x62}, \texttt{01100010}. \texttt{5}: $53$, \texttt{0x35}, \texttt{00110101}. Space: $32$, \texttt{0x20}, \texttt{00100000}.
+
+\textbf{10.2:} \texttt{H} $=72=\texttt{48}$, \texttt{i} $=105=\texttt{69}$, \texttt{!} $=33=\texttt{21}$. So \texttt{48 69 21}.
+
+\textbf{10.3:} \texttt{0x43}$=67=$\texttt{C}, \texttt{0x4F}$=79=$\texttt{O}, \texttt{0x32}$=50=$\texttt{2}. The text is \texttt{CO2}.
+
+\textbf{10.4:} Each upper-case code gets $32$ added (bit $5$ set). \texttt{W} $=\texttt{0x57}=01010111$ becomes $01110111 = \texttt{0x77}=$ \texttt{w}. The word becomes \texttt{water}.
+
+\textbf{10.5:} $2^7=128$; $2^8=256$; $2^5=32$. For $300$ characters: $\log_2300 = 8.23$, so $9$ bits are needed ($2^8=256<300\le512=2^9$).
+
+\textbf{10.6:} \texttt{U+00B0}: $B0 = 10110000$; padded to $11$ bits: $00010\,|\,110000$; bytes $110\,00010 = \texttt{C2}$ and $10\,110000 = \texttt{B0}$, so \texttt{C2 B0}.
+\texttt{U+00B5}: $B5 = 10110101$; $00010\,|\,110101$; bytes \texttt{C2} and $10\,110101 = \texttt{B5}$, so \texttt{C2 B5}.
+
+\textbf{10.7:} \texttt{U+03BC} $= 0011\,1011\,1100$, padded to $11$ bits: $01110\,|\,111100$; bytes $110\,01110 = \texttt{CE}$ and $10\,111100 = \texttt{BC}$, so \texttt{CE BC}. The bytes differ because the code points differ (\texttt{U+00B5} versus \texttt{U+03BC}): they are two different characters that merely look alike.
+
+\textbf{10.8:} See the worked example: \texttt{0x20B9}, the rupee sign.
+
+\textbf{10.9:} $3$ characters. The bytes are $1$ (\texttt{H}) $+\ 3$ (\texttt{U+2082}, bytes \texttt{E2 82 82}) $+\ 1$ (\texttt{O}) $=5$ bytes.
+
+\textbf{10.10:} Existing ASCII data and software keep working unchanged, and ASCII-only text costs no extra bytes. Also, protocols that look for ASCII control codes continue to function.
+
+\textbf{10.11:} The bytes \texttt{C3 A9} are one character in UTF-8 but two characters in Latin-1 (\~{A} and \copyright{}), because Latin-1 uses one byte per character.
+
+\section*{Further Reading}
+\addcontentsline{toc}{section}{Further Reading}
+The Unicode standard \citep{unicode} is the authoritative reference for code points, and the UTF-8 specification \citep{rfc3629} defines the byte rules exactly. The next chapter begins the study of how bits are \emph{moved} from one place to another.

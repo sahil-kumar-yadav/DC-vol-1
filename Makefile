@@ -16,4 +16,4 @@ clean:
 
 release: all
 	mkdir -p releases
-	cp main.pdf releases/Digital_Communication_Volume_2.pdf
+	cp main.pdf releases/Digital_Communication_Volume_1.pdf

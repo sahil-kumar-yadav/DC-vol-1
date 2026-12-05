@@ -1,0 +1,305 @@
+\chapter{Decimal, Octal and Hexadecimal Number Systems}
+\label{ch:number-systems-oct-hex}
+
+\begin{prerequisites}
+Chapter~\ref{ch:binary-number-system}: positional notation, and conversion between decimal and binary.
+\end{prerequisites}
+
+\begin{learningobjectives}
+After studying this chapter you should be able to:
+\begin{enumerate}
+    \item Explain why people use octal (base $8$) and hexadecimal (base $16$) alongside binary.
+    \item Prove that one hexadecimal digit equals exactly four bits, and one octal digit exactly three bits.
+    \item Convert between binary, octal, hexadecimal and decimal in every direction.
+    \item Read and write the notations \texttt{0x}, \texttt{0b} and a subscript base.
+    \item Recognise where hexadecimal appears in real systems: colours, MAC addresses, IPv6 addresses and file permissions.
+    \item Avoid the most common grouping mistake.
+\end{enumerate}
+\end{learningobjectives}
+
+\section{The Problem With Long Bit Strings}
+Binary is perfect for machines but tiring for people. The number $2024$ is the eleven-digit string \texttt{11111101000}. Copying such a string
+by hand almost guarantees a slip, and a $32$-bit value is worse. Engineers want a notation that is \emph{short} for humans and still
+\emph{trivial} to convert to bits. The answer is to use a base that is a power of two. This chapter shows why that works, and why base $10$ does not.
+
+\begin{chemlens}
+You already group digits to make long numbers readable: $1\,234\,567$ is easier to read than $1234567$. Hexadecimal does the same job for bits.
+A chemist who writes $6.022\times10^{23}$ instead of $602\,200\,000\,000\,000\,000\,000\,000$ is also choosing a shorter notation for a long string.
+Hexadecimal is a shorthand for binary in exactly that spirit, and, unlike decimal, it loses nothing in the translation.
+\end{chemlens}
+
+\section{Octal and Hexadecimal}
+\label{sec:oct-hex}
+
+\begin{definition}[Octal and hexadecimal]
+\emph{Octal} is positional notation in base $8$, using the digits $0$--$7$. \emph{Hexadecimal} (``hex'') is positional notation in base $16$.
+It needs sixteen symbols, so after $0$--$9$ we borrow the letters $\mathrm{A},\mathrm{B},\mathrm{C},\mathrm{D},\mathrm{E},\mathrm{F}$ for the values $10,11,12,13,14,15$.
+\end{definition}
+
+The general formula \cref{eq:positional} of Chapter~\ref{ch:binary-number-system} applies unchanged; only $b$ changes.
+
+\begin{table}[H]
+\centering
+\caption{The numbers $0$ to $15$ in four bases.}
+\label{tab:four-bases}
+\begin{tabular}{@{}rcccc@{\qquad}rcccc@{}}
+\toprule
+Dec & Bin & Oct & Hex && Dec & Bin & Oct & Hex \\
+\midrule
+0 & \texttt{0000} & 0  & 0 && 8  & \texttt{1000} & 10 & 8 \\
+1 & \texttt{0001} & 1  & 1 && 9  & \texttt{1001} & 11 & 9 \\
+2 & \texttt{0010} & 2  & 2 && 10 & \texttt{1010} & 12 & A \\
+3 & \texttt{0011} & 3  & 3 && 11 & \texttt{1011} & 13 & B \\
+4 & \texttt{0100} & 4  & 4 && 12 & \texttt{1100} & 14 & C \\
+5 & \texttt{0101} & 5  & 5 && 13 & \texttt{1101} & 15 & D \\
+6 & \texttt{0110} & 6  & 6 && 14 & \texttt{1110} & 16 & E \\
+7 & \texttt{0111} & 7  & 7 && 15 & \texttt{1111} & 17 & F \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Notation.} To avoid confusion, the base is marked in one of three ways: a subscript ($9\mathrm{C}_{16}$), a prefix \texttt{0x} for hex
+(\texttt{0x9C}) or \texttt{0b} for binary (\texttt{0b10011100}). Without a mark, $10$ means ten. In octal, programs often use a leading \texttt{0}
+or \texttt{0o}. We use the subscript and the \texttt{0x} prefix in this book.
+
+\section{Converting to Decimal}
+\label{sec:to-decimal}
+
+Use \cref{eq:positional} with $b=16$ or $b=8$.
+
+\begin{workedexample}[Hex and octal to decimal]
+$\mathrm{1A3}_{16}$: the digits are $1,\ 10,\ 3$ in positions $2,1,0$.
+\[
+  N = 1\times 16^2 + 10\times 16^1 + 3\times 16^0 = 256 + 160 + 3 = 419 .
+\]
+$657_8$: digits $6,5,7$ in positions $2,1,0$.
+\[
+  N = 6\times 8^2 + 5\times 8^1 + 7\times 8^0 = 384 + 40 + 7 = 431 .
+\]
+\end{workedexample}
+
+\section{Converting From Decimal}
+\label{sec:from-decimal}
+
+The repeated-division method of Chapter~\ref{ch:binary-number-system} works for any base $b$: divide by $b$, record the remainder, repeat on the quotient.
+The proof is identical. Write $N = b\,q + d_0$ with $0\le d_0<b$; then $d_0$ is the last digit and $q$ has the same form shifted one place.
+
+\begin{workedexample}[Converting 2024 to hexadecimal]
+\begin{center}
+\begin{tabular}{@{}rrrr@{}}
+\toprule
+Step & Division & Quotient & Remainder \\
+\midrule
+1 & $2024 \div 16$ & 126 & $8$ \\
+2 & $126 \div 16$  & 7   & $14 = \mathrm{E}$ \\
+3 & $7 \div 16$    & 0   & $7$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+Reading the remainders from the last to the first: $2024 = \mathrm{7E8}_{16}$.
+\end{workedexample}
+
+\begin{sanitycheck}
+Convert back: $7\times256 + 14\times16 + 8 = 1792 + 224 + 8 = 2024$. \emph{Agreed.}
+\end{sanitycheck}
+
+Repeated division by $16$ works, but a faster route exists when the starting point is binary. That route is the main idea of this chapter.
+
+\section{Why Hex and Octal Convert to Binary So Easily}
+\label{sec:grouping}
+
+Decimal-to-binary needs real arithmetic. Hex-to-binary needs none, because $16 = 2^4$ and $8 = 2^3$.
+
+\paragraph{Derivation.} Take a binary number with bits $b_{n-1}\ldots b_1b_0$ and place values $2^i$:
+\[
+  N = \sum_{i=0}^{n-1} b_i\,2^i .
+\]
+Collect the bits into groups of four, starting from the right. Group $j$ contains the bits $b_{4j+3}, b_{4j+2}, b_{4j+1}, b_{4j}$. Inside group $j$ factor out $2^{4j}$:
+\[
+  N = \sum_{j} 2^{4j}\Bigl(b_{4j+3}\,2^3 + b_{4j+2}\,2^2 + b_{4j+1}\,2^1 + b_{4j}\Bigr) .
+\]
+Because $2^{4j} = (2^4)^j = 16^j$, this is
+\[
+  N = \sum_{j} h_j\,16^{\,j}, \qquad h_j = b_{4j+3}\,2^3 + b_{4j+2}\,2^2 + b_{4j+1}\,2^1 + b_{4j}.
+\]
+Each $h_j$ is the value of a four-bit number, so $0\le h_j\le 15$. That is exactly the form of \cref{eq:positional} in base $16$, with $h_j$ as the digit in position $j$.
+The same steps with groups of three bits and $2^{3j} = 8^j$ give octal.
+
+\begin{keyresult}
+\textbf{One hex digit is exactly four bits; one octal digit is exactly three bits.} To convert from binary, group the bits \emph{from the right} in fours (hex) or threes (octal),
+padding the leftmost group with zeros, and replace each group by its digit using \cref{tab:four-bases}. To convert back, expand each digit into its four (or three) bits.
+\end{keyresult}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=0.85cm,y=1cm]
+% --- hexadecimal grouping of 10011100
+\foreach \i/\b in {0/1,1/0,2/0,3/1,4/1,5/1,6/0,7/0}{
+  \node[draw,minimum size=0.75cm,fill=blue!6] at (\i,0) {\texttt{\b}};
+}
+\draw[thick,red!60!black] (-0.45,-0.5) rectangle (3.45,0.5);
+\draw[thick,red!60!black] (3.55,-0.5) rectangle (7.45,0.5);
+\node[font=\small] at (1.5,-0.95) {$1001_2 = 9$};
+\node[font=\small] at (5.5,-0.95) {$1100_2 = 12 = \mathrm{C}$};
+\node[font=\small,right] at (7.9,0) {$\Rightarrow\ \mathrm{9C}_{16}$};
+\node[font=\scriptsize,left] at (-1.6,0) {groups of 4};
+% --- octal grouping of 010011100 (one zero of padding)
+\foreach \i/\b/\c in {-1/0/gray!25,0/1/blue!6,1/0/blue!6,2/0/blue!6,3/1/blue!6,4/1/blue!6,5/1/blue!6,6/0/blue!6,7/0/blue!6}{
+  \node[draw,minimum size=0.75cm,fill=\c] at (\i,-2.6) {\texttt{\b}};
+}
+\draw[thick,green!40!black] (-1.45,-3.1) rectangle (1.45,-2.1);
+\draw[thick,green!40!black] (1.55,-3.1) rectangle (4.45,-2.1);
+\draw[thick,green!40!black] (4.55,-3.1) rectangle (7.45,-2.1);
+\node[font=\small] at (0,-3.55) {$010_2 = 2$};
+\node[font=\small] at (3,-3.55) {$011_2 = 3$};
+\node[font=\small] at (6,-3.55) {$100_2 = 4$};
+\node[font=\small,right] at (7.9,-2.6) {$\Rightarrow\ 234_8$};
+\node[font=\scriptsize,left] at (-1.6,-2.6) {groups of 3};
+\end{tikzpicture}
+\caption{The bits \texttt{10011100} ($=156$) grouped for hexadecimal (top) and octal (bottom). The grey box is a padding zero added on the left.}
+\label{fig:grouping}
+\end{figure}
+
+\begin{workedexample}[Four bases for 156]
+From Chapter~\ref{ch:binary-number-system}, $156 = 10011100_2$. \Cref{fig:grouping} gives the hex digits $9$ and $\mathrm{C}$ and the octal digits $2,3,4$. So
+\[
+  156 = 10011100_2 = 234_8 = \mathrm{9C}_{16} .
+\]
+\end{workedexample}
+
+\begin{sanitycheck}
+Convert both results back to decimal. Hex: $9\times16 + 12 = 144+12 = 156$. Octal: $2\times64 + 3\times8 + 4 = 128+24+4 = 156$. \emph{Both agree with the original.}
+\end{sanitycheck}
+
+\begin{commonmistake}
+Grouping from the \emph{left} instead of the right. Take the seven bits $1011001_2 = 89$. Grouping from the right and padding the left gives
+\texttt{0101} \texttt{1001} $= \mathrm{59}_{16}$, and indeed $5\times16+9 = 89$. Grouping from the left gives \texttt{1011} \texttt{001}, which after padding the \emph{right} reads
+\texttt{1011} \texttt{0010} $= \mathrm{B2}_{16} = 178$, exactly twice too large. Place values are counted from the right, so groups must be too.
+\end{commonmistake}
+
+\begin{table}[H]
+\centering
+\caption{Some numbers in four bases.}
+\label{tab:examples-bases}
+\begin{tabular}{@{}rrrr@{}}
+\toprule
+Decimal & Binary & Octal & Hex \\
+\midrule
+156  & \texttt{10011100}      & 234  & 9C  \\
+255  & \texttt{11111111}      & 377  & FF  \\
+1000 & \texttt{1111101000}    & 1750 & 3E8 \\
+2024 & \texttt{11111101000}   & 3750 & 7E8 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{How Many Digits Does a Number Need?}
+\label{sec:digit-count}
+
+A larger base needs fewer digits. The largest $32$-bit number is $2^{32}-1$. In binary it has $32$ digits. In hex, each digit holds four bits, so it needs $32/4 = 8$ digits
+(\texttt{FFFFFFFF}). In octal it needs $\lceil 32/3\rceil = 11$ digits. In decimal, $2^{32}-1 = 4\,294\,967\,295$ has $10$ digits.
+These counts agree with the lab output in \cref{sec:lab7}.
+
+Decimal looks short, but its digits do not line up with bits: to read the bit pattern behind \texttt{4294967295} you must do long division. A hex string \texttt{FFFFFFFF}
+shows the bit pattern directly. Hex is therefore the natural notation whenever the \emph{bits} matter.
+
+\section{Where You Will Meet Hexadecimal}
+\label{sec:uses}
+
+\paragraph{MAC addresses.} A network interface has a $48$-bit hardware address. Written in hex, $48/4 = 12$ digits, usually in pairs, such as \texttt{00:1A:2B:3C:4D:5E}.
+
+\paragraph{IPv6 addresses.} An IPv6 address has $128$ bits, so $32$ hex digits, written in eight groups of four digits separated by colons.
+
+\paragraph{Colours on screens.} A web colour such as \texttt{\#FF8000} is three bytes: red \texttt{FF}, green \texttt{80}, blue \texttt{00}. Each byte runs from $0$ to $255$,
+so this colour is $(255,\,128,\,0)$, an orange.
+
+\paragraph{File permissions.} On Unix-like systems, the permissions of a file are three groups of three bits (owner, group, others): read $=4$, write $=2$, execute $=1$.
+Each group is therefore one octal digit, which is why the command \texttt{chmod 755} is natural. $7=111_2$ gives \texttt{rwx}, and $5=101_2$ gives \texttt{r-x}, so \texttt{755} means \texttt{rwxr-xr-x}.
+Similarly \texttt{640} means \texttt{rw-r-----}.
+
+\paragraph{Memory and data dumps.} When an engineer inspects raw bytes from a sensor, a file or a network packet, the tool shows hex, two digits per byte.
+We use this in Chapter~\ref{ch:text-ascii-unicode} to look inside text.
+
+\section{A Short Computer Lab}
+\label{sec:lab7}
+
+\lstinputlisting[caption={Conversions among bases 2, 8, 10 and 16.},label={lst:bases}]{code/ch07_bases.py}
+
+Expected output:
+\begin{lstlisting}[language={},numbers=none,frame=single]
+  156 =     10011100_2 =   234_8 =   9C_16
+  255 =     11111111_2 =   377_8 =   FF_16
+ 1000 =   1111101000_2 =  1750_8 =  3E8_16
+ 2024 =  11111101000_2 =  3750_8 =  7E8_16
+419 255 431
+['1001', '1100'] -> 9C
+['010', '011', '100'] -> 234
+7-bit example 1011001: ['0101', '1001'] -> 59
+base  2: 32 digits
+base  8: 11 digits
+base 10: 10 digits
+base 16:  8 digits
+755 -> rwxr-xr-x   640 -> rw-r-----
+\end{lstlisting}
+
+\begin{chaptertakeaway}
+\begin{itemize}
+    \item Octal (base $8$) and hexadecimal (base $16$) are compact notations for bit patterns. Hex uses the symbols $0$--$9$ and $\mathrm{A}$--$\mathrm{F}$.
+    \item Because $16=2^4$ and $8=2^3$, one hex digit is exactly four bits and one octal digit exactly three bits. Conversion is grouping, not arithmetic.
+    \item Always group \emph{from the right}, padding the left with zeros.
+    \item For decimal conversion use place values (to decimal) or repeated division by the base (from decimal).
+    \item Hex appears in MAC addresses ($48$ bits $=12$ digits), IPv6 ($128$ bits $=32$ digits), colours (three bytes) and octal in file permissions.
+\end{itemize}
+\end{chaptertakeaway}
+
+\section*{Exercises}
+\addcontentsline{toc}{section}{Exercises}
+
+\exercise[Warm-up] Convert $300$ to hexadecimal, to octal and to binary.
+
+\exercise[Warm-up] Convert $\mathrm{BEEF}_{16}$ to binary and to decimal.
+
+\exercise[Calculation] Convert $110101111_2$ to hexadecimal and to octal. Check by converting each answer to decimal.
+
+\exercise[Calculation] Convert $\mathrm{7E8}_{16}$ to decimal, and $1750_8$ to hexadecimal (go through binary).
+
+\exercise[Calculation] How many hexadecimal digits are needed for (a) a $24$-bit colour, (b) a $48$-bit MAC address, (c) a $128$-bit IPv6 address?
+
+\exercise[Calculation] What colour value $(R,G,B)$ in decimal does \texttt{\#FF8000} represent? Write the colour $(0,\,128,\,255)$ in hex.
+
+\exercise[Calculation] Write the permissions \texttt{rwxr-x---} as an octal number, and explain what \texttt{chmod 644} gives.
+
+\exercise[Concept] Why is hexadecimal convenient for humans reading bit patterns, while decimal is not?
+
+\exercise[Concept] Why must bits be grouped from the right? Give a counter-example using a seven-bit number.
+
+\exercise[Lab] Write a function that converts a hex string to a binary string by expanding each digit into four bits. Test it on \texttt{9C} and \texttt{3E8}.
+
+\section*{Answers to Selected Exercises}
+\addcontentsline{toc}{section}{Answers to Selected Exercises}
+
+\textbf{7.1:} $300 = 256 + 44 = 1\times16^2 + 2\times16 + 12$, so $300 = \mathrm{12C}_{16}$. Binary: \texttt{1} \texttt{0010} \texttt{1100} $= 100101100_2$.
+Octal: \texttt{100} \texttt{101} \texttt{100} $= 454_8$ (check: $4\times64+5\times8+4 = 300$).
+
+\textbf{7.2:} $\mathrm{B}=1011$, $\mathrm{E}=1110$, $\mathrm{E}=1110$, $\mathrm{F}=1111$, so $1011\,1110\,1110\,1111_2$.
+Decimal: $11\times4096 + 14\times256 + 14\times16 + 15 = 45056+3584+224+15 = 48879$.
+
+\textbf{7.3:} Hex: \texttt{1} \texttt{1010} \texttt{1111} $\to \mathrm{1AF}_{16}$; octal: \texttt{110} \texttt{101} \texttt{111} $\to 657_8$.
+Check: $1\times256 + 10\times16 + 15 = 431$ and $6\times64+5\times8+7 = 431$. \emph{Both agree.}
+
+\textbf{7.4:} $7\times256 + 14\times16 + 8 = 2024$. For $1750_8$: $1=001$, $7=111$, $5=101$, $0=000$, so $001\,111\,101\,000_2 = 1111101000_2$; regroup in fours from the right:
+\texttt{11} \texttt{1110} \texttt{1000} $\to \mathrm{3E8}_{16}$ ($=1000$).
+
+\textbf{7.5:} (a) $24/4 = 6$; (b) $48/4 = 12$; (c) $128/4 = 32$.
+
+\textbf{7.6:} $\mathrm{FF}=255$, $\mathrm{80}=128$, $\mathrm{00}=0$, so $(255,128,0)$. For $(0,128,255)$: \texttt{\#0080FF}.
+
+\textbf{7.7:} \texttt{rwx}$=111=7$, \texttt{r-x}$=101=5$, \texttt{---}$=000=0$, so $750$. \texttt{644} is $110\,100\,100$: \texttt{rw-r--r--}.
+
+\textbf{7.8:} Each hex digit stands for exactly four bits, so the bit pattern can be read off digit by digit. A decimal digit does not line up with any whole number of bits, so the pattern behind a decimal number is hidden.
+
+\textbf{7.9:} See \cref{sec:grouping}: $1011001_2 = 89 = \mathrm{59}_{16}$, but grouping from the left gives $\mathrm{B2}_{16} = 178$.
+
+\section*{Further Reading}
+\addcontentsline{toc}{section}{Further Reading}
+Any introductory text on digital logic covers number systems in detail. The next chapter uses these notations to study arithmetic on bits; Chapter~\ref{ch:text-ascii-unicode} uses hex to look at the codes behind text.

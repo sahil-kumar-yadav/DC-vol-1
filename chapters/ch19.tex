@@ -1,0 +1,328 @@
+\chapter{Communication System Architectures}
+\label{ch:architectures}
+
+\begin{prerequisites}
+Chapter~\ref{ch:comm-system} (the basic model), Chapter~\ref{ch:audio-video} (digital voice) and Chapter~\ref{ch:wired-wireless} (wired and wireless links).
+\end{prerequisites}
+
+\begin{learningobjectives}
+After studying this chapter you should be able to:
+\begin{enumerate}
+    \item Describe the common network topologies and count the links each needs.
+    \item Explain why communication systems are organised in layers, and name the layers of the TCP/IP model.
+    \item Compute the header overhead and efficiency of a packet.
+    \item Compare circuit switching and packet switching.
+    \item Compute transmission time and store-and-forward delay.
+    \item Describe the cellular architecture in outline.
+\end{enumerate}
+\end{learningobjectives}
+
+\section{From One Link to a Network}
+\label{sec:network}
+
+So far we have studied a single link from one sender to one receiver. Real systems connect thousands or billions of devices. How should they be wired together, and how should the work of communicating be organised so that the whole thing can be built, repaired and improved piece by piece? This chapter gives the standard answers. We call each device or switching point a \emph{node} and each direct connection between two nodes a \emph{link}.
+
+\section{Topologies}
+\label{sec:topologies}
+
+The \emph{topology} of a network is the pattern of its links. \Cref{fig:topologies} shows the common ones for $n=5$ nodes.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,
+  nd/.style={circle,draw,fill=blue!10,minimum size=0.42cm,inner sep=0pt},
+  hub/.style={circle,draw,fill=orange!25,minimum size=0.5cm,inner sep=0pt},
+  lab/.style={font=\small\bfseries}]
+% bus
+\begin{scope}
+\draw[thick] (-1.3,0) -- (1.3,0);
+\foreach \x in {-1.0,-0.5,0,0.5,1.0}{ \draw (\x,0) -- (\x,0.6); \node[nd] at (\x,0.75) {}; }
+\node[lab] at (0,-0.9) {Bus};
+\end{scope}
+% ring
+\begin{scope}[xshift=4.2cm]
+\foreach \i in {0,...,4}{ \node[nd] (r\i) at ({90+72*\i}:0.95) {}; }
+\foreach \i/\j in {0/1,1/2,2/3,3/4,4/0}{ \draw (r\i) -- (r\j); }
+\node[lab] at (0,-1.7) {Ring};
+\end{scope}
+% star
+\begin{scope}[xshift=8.4cm]
+\node[hub] (h) at (0,0) {};
+\foreach \i in {0,...,3}{ \node[nd] (s\i) at ({90*\i+45}:1.0) {}; \draw (h) -- (s\i); }
+\node[lab] at (0,-1.7) {Star};
+\end{scope}
+% mesh
+\begin{scope}[xshift=2.1cm,yshift=-3.9cm]
+\foreach \i in {0,...,4}{ \node[nd] (m\i) at ({90+72*\i}:0.95) {}; }
+\foreach \i in {0,...,4}{ \foreach \j in {0,...,4}{ \ifnum\i<\j \draw (m\i) -- (m\j); \fi } }
+\node[lab] at (0,-1.7) {Full mesh};
+\end{scope}
+% tree
+\begin{scope}[xshift=6.9cm,yshift=-3.0cm]
+\node[hub] (t0) at (0,0.2) {};
+\node[nd] (t1) at (-1.0,-0.7) {};
+\node[nd] (t2) at (1.0,-0.7) {};
+\node[nd] (t3) at (-1.5,-1.6) {};
+\node[nd] (t4) at (-0.5,-1.6) {};
+\draw (t0) -- (t1); \draw (t0) -- (t2); \draw (t1) -- (t3); \draw (t1) -- (t4);
+\node[lab] at (0,-2.6) {Tree};
+\end{scope}
+\end{tikzpicture}
+\caption{Five common topologies. The shaded node is a central device (hub, switch or root).}
+\label{fig:topologies}
+\end{figure}
+
+\begin{itemize}
+    \item \textbf{Bus}: all nodes share one cable. It is cheap, but the cable is shared and a break splits the network.
+    \item \textbf{Ring}: each node connects to two neighbours; data circulates around the ring.
+    \item \textbf{Star}: every node connects to a central device (a switch or access point). It is easy to add nodes, but the centre is a single point of failure. Wi-Fi and most Ethernet networks are stars.
+    \item \textbf{Full mesh}: every node has a link to every other. It is very reliable but expensive.
+    \item \textbf{Tree}: stars joined in a hierarchy, common in large networks.
+\end{itemize}
+
+\paragraph{How many links?} In a star or a ring of $n$ nodes there are $n$ links. In a full mesh, each \emph{pair} of nodes needs one link, and the number of pairs of $n$ nodes is $\binom n2 = n(n-1)/2$: each node has $n-1$ partners, there are $n$ nodes, and every pair has been counted twice. So
+\begin{equation}
+  \text{links}_{\text{full mesh}} = \frac{n(n-1)}{2} .
+  \label{eq:mesh-links}
+\end{equation}
+
+\begin{table}[H]
+\centering
+\caption{Number of links needed for $n$ nodes.}
+\label{tab:links}
+\begin{tabular}{@{}rrrr@{}}
+\toprule
+$n$ & Full mesh $n(n-1)/2$ & Star & Ring \\
+\midrule
+3   & 3    & 3   & 3 \\
+5   & 10   & 5   & 5 \\
+10  & 45   & 10  & 10 \\
+50  & 1\,225 & 50  & 50 \\
+100 & 4\,950 & 100 & 100 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{sanitycheck}
+For $n=5$ the pentagon in \cref{fig:topologies} (full mesh) shows $5$ sides and $5$ diagonals: $10$ links. Formula: $5\times4/2 = 10$. \emph{Agreed.} The mesh grows with $n^2$ while the star grows with $n$, which is why large networks use hierarchies of stars, not full meshes.
+\end{sanitycheck}
+
+\begin{chemlens}
+A plant control network is usually a star or tree: field devices connect to junction boxes, which connect to cabinets, which connect to the control room. Cabling every instrument to every other (a full mesh) would be absurd, and the tree also makes faults easy to isolate.
+\end{chemlens}
+
+\section{Layers}
+\label{sec:layers}
+
+Sending a web page involves very different tasks: deciding what to ask for, breaking data into pieces, finding the route, sharing the cable or radio channel, and finally turning bits into waveforms. Engineers manage this complexity by splitting the task into \emph{layers}. Each layer does one job and offers a simple service to the layer above, hiding how it works. A layer can be replaced (say, copper by fibre) without changing the others.
+The widely used \emph{TCP/IP model} has five layers:
+
+\begin{table}[H]
+\centering
+\caption{The five layers of the TCP/IP model.}
+\label{tab:layers}
+\begin{tabularx}{\textwidth}{@{}clY@{}}
+\toprule
+ & Layer & Job \\
+\midrule
+5 & Application & The service the user sees: web, email, voice, file transfer \\
+4 & Transport   & Delivery between programs; splits data and restores order; may retransmit lost data \\
+3 & Network     & Addressing and routing across many links to reach the destination \\
+2 & Link        & Delivery across one link; sharing the medium; error detection \\
+1 & Physical    & Turning bits into signals on the cable, fibre or radio channel \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The OSI model, an earlier reference design, splits the top into three layers (application, presentation and session) for a total of seven. This book's volumes mostly concern layer~1, the physical layer, and the lower half of layer~2.
+
+\subsection{Encapsulation and overhead}
+
+As data go down through the layers, each layer wraps them with its own \emph{header} of control information (addresses, lengths, sequence numbers, check bits). The wrapping is called \emph{encapsulation}. The receiver removes the headers in reverse order.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+\draw[fill=green!15] (5.4,0) rectangle (10.4,0.9) node[midway,font=\small] {Application data};
+\draw[fill=blue!10] (3.7,-1.2) rectangle (5.4,-0.3) node[midway,font=\scriptsize] {TCP hdr};
+\draw[fill=green!15] (5.4,-1.2) rectangle (10.4,-0.3);
+\draw[fill=orange!15] (2.0,-2.4) rectangle (3.7,-1.5) node[midway,font=\scriptsize] {IP hdr};
+\draw[fill=blue!10] (3.7,-2.4) rectangle (5.4,-1.5);
+\draw[fill=green!15] (5.4,-2.4) rectangle (10.4,-1.5);
+\draw[fill=red!12] (0.0,-3.6) rectangle (2.0,-2.7) node[midway,font=\scriptsize] {Ethernet hdr};
+\draw[fill=orange!15] (2.0,-3.6) rectangle (3.7,-2.7);
+\draw[fill=blue!10] (3.7,-3.6) rectangle (5.4,-2.7);
+\draw[fill=green!15] (5.4,-3.6) rectangle (10.4,-2.7);
+\draw[fill=red!12] (10.4,-3.6) rectangle (11.6,-2.7) node[midway,font=\scriptsize] {FCS};
+\node[font=\scriptsize,left] at (-0.1,0.45) {Application};
+\node[font=\scriptsize,left] at (-0.1,-0.75) {Transport};
+\node[font=\scriptsize,left] at (-0.1,-1.95) {Network};
+\node[font=\scriptsize,left] at (-0.1,-3.15) {Link};
+\end{tikzpicture}
+\caption{Encapsulation. Each layer adds a header (and the link layer also a trailer, the frame check sequence, FCS) around the data it receives from above.}
+\label{fig:encapsulation}
+\end{figure}
+
+Headers cost capacity. Take a full-size Ethernet frame carrying a TCP segment over IPv4. The application data are $1460$ bytes; the TCP header is $20$ bytes (minimum), the IP header $20$ bytes (minimum), the Ethernet header $14$ bytes and the frame check sequence $4$ bytes. The frame is $1460+20+20+14+4 = 1518$ bytes, and each frame also occupies $8$ bytes of preamble and a $12$-byte gap on the wire, so $1538$ bytes of line time.
+
+\begin{keyresult}
+\textbf{Packet efficiency} $=\dfrac{\text{payload bytes}}{\text{payload}+\text{overhead bytes}}$.
+Here the overhead is $58$ bytes per frame (without preamble and gap) or $78$ bytes with them.
+\end{keyresult}
+
+\begin{table}[H]
+\centering
+\caption{Efficiency of TCP over IPv4 over Ethernet, including preamble and gap (overhead $78$ bytes).}
+\label{tab:efficiency}
+\begin{tabular}{@{}rr@{}}
+\toprule
+Payload (bytes) & Efficiency \\
+\midrule
+64   & 45.1\,\% \\
+200  & 71.9\,\% \\
+1460 & 94.9\,\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{sanitycheck}
+Full frame: $1460/1518 = 96.2\,\%$; including preamble and gap: $1460/1538 = 94.9\,\%$. For a $64$-byte payload: $64/(64+78) = 64/142 = 45.1\,\%$, so small packets waste more than half the capacity. \emph{Agreed with the lab.}
+\end{sanitycheck}
+
+\section{Circuit and Packet Switching}
+\label{sec:switching}
+
+A network with many users must decide how links are shared.
+\begin{itemize}
+    \item In \emph{circuit switching} (the traditional telephone network) a path is set up for the call and its capacity, $64$~kbit/s for a voice call, is reserved for the whole duration, even during silence. The quality is steady, but the unused capacity is wasted.
+    \item In \emph{packet switching} (the Internet) data are cut into packets, each carrying a header with the destination address. Packets from many users share the links and are routed one by one. Capacity is used only when there are data to send, which suits bursty traffic such as web browsing. The costs are header overhead and variable delay.
+\end{itemize}
+
+\begin{workedexample}[A voice call as packets]
+Speech at $64$~kbit/s generates $64\,000\times0.020/8 = 160$ bytes in $20$~ms. Voice over IP commonly adds $40$ bytes of IP, UDP and RTP headers, so each packet is $200$ bytes and the stream needs $200\times8/0.020 = 80\,000$ bit/s. The headers add $25\,\%$ to the rate.
+\end{workedexample}
+
+\section{Delay in a Packet Network}
+\label{sec:delay-network}
+
+The time to put a packet of $L$ bits on a link of rate $R$ bit/s is the \emph{transmission time} (or serialisation time) $L/R$. A router normally receives a whole packet before forwarding it (\emph{store and forward}), so over $h$ links in series, ignoring propagation and queueing, the packet needs time $h\,L/R$.
+\begin{equation}
+  t_{\text{tx}} = \frac{L}{R}, \qquad t_{h\ \text{links}} = h\,\frac{L}{R} .
+  \label{eq:store-forward}
+\end{equation}
+A $1500$-byte packet has $L=12\,000$ bits and needs $12\,000/10^6 = 12$~ms at $1$~Mbit/s, $120\ \mu$s at $100$~Mbit/s and $12\ \mu$s at $1$~Gbit/s. Over three $100$~Mbit/s links the store-and-forward delay is $360\ \mu$s.
+Propagation delay (Chapter~\ref{ch:signal-media}) and queueing delay are added to this; Chapter~22 studies all the components of delay.
+
+\section{Roles and Cellular Networks}
+\label{sec:roles-cellular}
+
+\paragraph{Client--server and peer-to-peer.} In a \emph{client--server} architecture a few powerful machines (servers) provide services, and many clients request them, as in web browsing. In a \emph{peer-to-peer} architecture every node can both request and provide.
+
+\paragraph{Cellular networks.} A mobile network divides a region into \emph{cells}, each served by a \emph{base station}. The phone talks by radio to the nearest base station; the base stations are connected by cable and fibre to a \emph{core network}, which links to the Internet and the telephone network. The radio part is the \emph{radio access network}. As the user moves, the call is handed from one base station to the next (\emph{handover}). Cells that are far apart can reuse the same frequencies, which lets a limited spectrum serve millions of users. Modern 5G systems follow this same structure, with radio access and core network both specified by the 3GPP standards organisation.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,>=stealth,
+  box/.style={draw,rounded corners=2pt,fill=blue!6,minimum width=2.1cm,minimum height=0.9cm,align=center,font=\small}]
+\node[box] (ue) at (0,0)    {Phone};
+\node[box] (bs) at (3.4,0)  {Base station};
+\node[box] (cn) at (6.8,0)  {Core network};
+\node[box,fill=green!10] (in) at (10.2,0) {Internet};
+\draw[<->] (ue) -- node[above,font=\scriptsize] {radio} (bs);
+\draw[<->] (bs) -- node[above,font=\scriptsize] {fibre} (cn);
+\draw[<->] (cn) -- (in);
+\draw[decorate,decoration={brace,amplitude=4pt,mirror}] (-1.1,-0.7) -- (4.5,-0.7) node[midway,below=3pt,font=\scriptsize] {radio access network};
+\end{tikzpicture}
+\caption{A mobile network in outline.}
+\label{fig:cellular}
+\end{figure}
+
+\section{A Short Computer Lab}
+\label{sec:lab19}
+
+\lstinputlisting[caption={Topology link counts, header overhead and delays.},label={lst:architectures}]{code/ch19_architectures.py}
+
+Expected output:
+\begin{lstlisting}[language={},numbers=none,frame=single]
+  n   full mesh n(n-1)/2   star n   ring n   bus
+  3                  3        3        3   1 shared
+  5                 10        5        5   1 shared
+ 10                 45       10       10   1 shared
+ 50               1225       50       50   1 shared
+100               4950      100      100   1 shared
+
+frame = 1460 + 20 + 20 + 14 + 4 = 1518 bytes
+efficiency of the frame      = 96.2 %
+efficiency with preamble+gap = 94.9 % (on the wire: 1538 bytes)
+payload    64 bytes: efficiency  45.1 %
+payload   200 bytes: efficiency  71.9 %
+payload  1460 bytes: efficiency  94.9 %
+1 Mbit/s   :    12000.0 microseconds for 1500 bytes
+100 Mbit/s :      120.0 microseconds for 1500 bytes
+1 Gbit/s   :       12.0 microseconds for 1500 bytes
+1 link(s) at 100 Mbit/s:    120 microseconds (no propagation, no queueing)
+2 link(s) at 100 Mbit/s:    240 microseconds (no propagation, no queueing)
+3 link(s) at 100 Mbit/s:    360 microseconds (no propagation, no queueing)
+5 link(s) at 100 Mbit/s:    600 microseconds (no propagation, no queueing)
+
+20 ms of 64 kbit/s speech = 160 bytes; with 40 header bytes the stream needs 80000 bit/s
+\end{lstlisting}
+
+\begin{chaptertakeaway}
+\begin{itemize}
+    \item Topologies: bus, ring, star, tree and mesh. A full mesh of $n$ nodes needs $n(n-1)/2$ links, a star only $n$.
+    \item Layers (physical, link, network, transport, application) hide complexity; each layer wraps data in a header (encapsulation).
+    \item Packet efficiency $=$ payload$/$(payload $+$ overhead); small packets are inefficient.
+    \item Circuit switching reserves capacity; packet switching shares it. Packet switching suits bursty data.
+    \item Transmission time is $L/R$; store-and-forward over $h$ links takes $hL/R$.
+    \item Mobile networks are cells with base stations, a radio access network and a core network.
+\end{itemize}
+\end{chaptertakeaway}
+
+\section*{Exercises}
+\addcontentsline{toc}{section}{Exercises}
+
+\exercise[Calculation] How many links does a full mesh of $20$ nodes need? How many a star?
+
+\exercise[Concept] Which topology fails completely if one central device fails? Which has the most redundancy?
+
+\exercise[Calculation] Find the efficiency of a TCP/IPv4/Ethernet packet with a $100$-byte payload, counting the preamble and gap (overhead $78$ bytes).
+
+\exercise[Calculation] Find the transmission time of a $1500$-byte packet on a $10$~Mbit/s link.
+
+\exercise[Calculation] A packet crosses $4$ store-and-forward links of $1$~Gbit/s. Find the transmission delay, ignoring propagation and queueing.
+
+\exercise[Calculation] Speech at $64$~kbit/s is sent in packets carrying $20$~ms of speech with $40$ bytes of headers. What is the packet size, the rate on the link and the percentage overhead?
+
+\exercise[Concept] Why do communication systems use layers?
+
+\exercise[Concept] Why is packet switching better than circuit switching for web browsing but circuit switching has an advantage for a steady voice call?
+
+\exercise[Concept] Why can cells that are far apart reuse the same frequencies?
+
+\exercise[Lab] Extend the program to print the efficiency for payloads of $10$, $50$, $500$ and $1000$ bytes and the payload at which efficiency first exceeds $90\,\%$.
+
+\section*{Answers to Selected Exercises}
+\addcontentsline{toc}{section}{Answers to Selected Exercises}
+
+\textbf{19.1:} Mesh: $20\times19/2 = 190$ links. Star: $20$.
+
+\textbf{19.2:} A star fails completely if the centre fails (a bus fails if its cable breaks). A full mesh has the most redundancy.
+
+\textbf{19.3:} $100/(100+78) = 100/178 = 56.2\,\%$.
+
+\textbf{19.4:} $12\,000/(10\times10^6) = 1.2$~ms.
+
+\textbf{19.5:} $4\times12\,000/10^9 = 48\ \mu$s.
+
+\textbf{19.6:} Payload $160$ bytes, packet $200$ bytes; rate $200\times8/0.02 = 80$~kbit/s; overhead $40/160 = 25\,\%$ of the speech rate (or $20\,\%$ of the packet).
+
+\textbf{19.7:} Layers split a complex task into manageable parts, let each layer hide its details behind a simple service, and allow one layer to be replaced (copper by fibre, for example) without changing the others.
+
+\textbf{19.8:} Web browsing is bursty: long idle periods separated by short bursts, so reserving a circuit wastes capacity while packets can share the links. A voice call produces a steady stream, so a reserved circuit gives constant delay and little overhead.
+
+\textbf{19.9:} Radio power falls with distance (Chapter~\ref{ch:transmitter-channel-receiver}), so by the time the signal reaches a distant cell it is too weak to interfere seriously. The same frequencies can therefore be used again there.
+
+\section*{Further Reading}
+\addcontentsline{toc}{section}{Further Reading}
+Layered architectures are the subject of any text on computer networks. The final chapter of this part follows a single bit through the whole chain of a communication system.

@@ -1,0 +1,310 @@
+\chapter{Noise, Interference and Signal Distortion}
+\label{ch:noise-distortion}
+
+\begin{prerequisites}
+Chapter~\ref{ch:transmitter-channel-receiver} (thermal noise $N=kTB$, path loss), Chapter~\ref{ch:one-bit} (decision and the function $Q$), Chapter~\ref{ch:signal} (decibels).
+\end{prerequisites}
+
+\begin{learningobjectives}
+After studying this chapter you should be able to:
+\begin{enumerate}
+    \item Separate noise, interference and distortion, and say what causes each.
+    \item Add noise and interference powers correctly (in milliwatts, not decibels) and compute SINR.
+    \item Use the Friis formula to find the noise figure of a receiver chain.
+    \item Explain intersymbol interference and compute its effect on the bit error rate.
+    \item Describe multipath fading, the Rayleigh model, and why slow symbols or OFDM resist delay spread.
+\end{enumerate}
+\end{learningobjectives}
+
+\section{Three Ways a Channel Hurts a Signal}
+\label{sec:three-ways}
+
+Chapter~\ref{ch:transmitter-channel-receiver} listed what a channel does to a signal. This chapter studies the damage in detail. It comes in three kinds.
+
+\begin{definition}[Impairments]
+\begin{itemize}
+    \item \emph{Noise}: random disturbance that is added to the signal and is unrelated to it, such as thermal noise.
+    \item \emph{Interference}: unwanted \emph{other signals} that overlap with ours in time, frequency or space, such as a neighbouring cell on the same frequency.
+    \item \emph{Distortion}: a change in the \emph{shape} of the signal itself caused by the channel or by the equipment, such as echoes, a frequency-dependent loss, or clipping in an amplifier.
+\end{itemize}
+\end{definition}
+
+The first two add something to the wanted signal; the third changes the wanted signal. The fixes are different, as the last section summarises.
+
+\begin{chemlens}
+In chromatography, baseline noise is random fluctuation of the detector; a co-eluting contaminant is interference, a real peak that overlaps the one you want; and peak tailing or broadening that smears one compound's peak into the next is distortion. Each ruins the measurement differently and each has its own remedy.
+\end{chemlens}
+
+\section{Noise and the Receiver Chain}
+\label{sec:noise-chain}
+
+Thermal noise power $N=kTB$ (\cref{sec:thermal-noise}) is the floor set by physics. Real receivers add more noise of their own. The \emph{noise figure} $F$ of a stage says by what factor it worsens the SNR: $F=\mathrm{SNR}_{\text{in}}/\mathrm{SNR}_{\text{out}}\ge1$, usually quoted in dB as $\mathrm{NF}=10\log_{10}F$. A perfect stage has $F=1$ ($0$~dB).
+
+A receiver is a chain of stages: low-noise amplifier (LNA), mixer, amplifiers. Which stage should come first? Consider two stages with gain $G_1$ and noise factors $F_1,F_2$. Stage~2's own noise, referred to the input of stage~1, is divided by $G_1$, because stage~1's gain makes the signal (and the noise already there) larger before stage~2 adds its own. This gives the Friis formula for a cascade:
+\begin{equation}
+  F_{\text{total}} = F_1 + \frac{F_2-1}{G_1} + \frac{F_3-1}{G_1G_2} + \cdots
+  \label{eq:friis}
+\end{equation}
+(all quantities as plain ratios, not dB). The first stage dominates: if $G_1$ is large the later terms become small.
+
+\begin{workedexample}[LNA first or mixer first?]
+Three stages: LNA ($G=20$~dB $=100$, NF $1.5$~dB $\to F=1.413$), mixer ($G=-6$~dB $=0.251$, NF $8$~dB $\to F=6.31$), IF amplifier ($G=30$~dB, NF $4$~dB $\to F=2.512$).
+
+\emph{Order LNA, mixer, IF:}
+\[
+  F = 1.413 + \frac{6.31-1}{100} + \frac{2.512-1}{100\times0.251} = 1.413+0.053+0.060=1.526,
+\]
+that is $1.84$~dB (the lab prints $1.84$~dB).
+
+\emph{Order mixer first:} the lab prints $9.04$~dB. Putting the noisy, lossy mixer first costs about $7$~dB of sensitivity.
+\end{workedexample}
+
+\begin{sanitycheck}
+With the LNA first, the total ($1.84$~dB) is only slightly above the LNA's own $1.5$~dB, as the formula predicts for $G_1=100$. With the mixer first, the result ($9.04$~dB) exceeds the mixer's own $8$~dB because the loss of the mixer ($G<1$) makes the later stages' noise count \emph{more}. \emph{Both limits agree.} This is why a good LNA is placed right behind the antenna.
+\end{sanitycheck}
+
+\section{Interference and SINR}
+\label{sec:interference}
+
+Interference arises when another transmitter uses the same or an overlapping frequency (\emph{co-channel} or \emph{adjacent-channel} interference), when signals leak between cables that run close together (\emph{crosstalk}), or when equipment such as a microwave oven radiates in the Wi-Fi band. Unlike thermal noise, interference is often a real signal with structure, and it does not shrink when we increase our own transmit power if everyone else does the same.
+
+At the receiver, noise power $N$ and interference power $I$ both add to the denominator. The \emph{signal-to-interference-plus-noise ratio} is
+\begin{equation}
+  \mathrm{SINR} = \frac{S}{N+I}.
+  \label{eq:sinr}
+\end{equation}
+The powers must be added as \emph{linear} powers (milliwatts), never as decibel numbers.
+
+\begin{workedexample}[A Wi-Fi receiver near a neighbour]
+$S=-70$~dBm, $N=-95$~dBm, $I=-85$~dBm.
+\emph{SNR} $=-70-(-95)=25$~dB.
+In milliwatts, $N=10^{-9.5}=3.16\times10^{-10}$ and $I=10^{-8.5}=3.16\times10^{-9}$, so $N+I=3.48\times10^{-9}$~mW $=-84.59$~dBm.
+\emph{SINR} $=-70-(-84.59)=14.59$~dB.
+\end{workedexample}
+
+\begin{sanitycheck}
+The interference is $10$~dB above the noise, so it dominates the sum: $N+I$ is just $10\%$ above $I$ alone ($-85$~dBm), that is $0.41$~dB higher, giving $-84.59$~dBm. \emph{Agreed with the lab.} The interference cut the usable quality from $25$ to $14.59$~dB. Adding the decibel values ($-95$ and $-85$) would have been a mistake.
+\end{sanitycheck}
+
+\section{Distortion and Intersymbol Interference}
+\label{sec:isi}
+
+A channel that treats all frequencies equally and delays them all by the same time would only attenuate and delay the signal. Real channels do not. A cable attenuates high frequencies more than low ones, and a radio signal reaches the receiver along several paths of different lengths. The effect on a train of symbols is that each symbol is smeared into the following ones, so the receiver sees a mixture of the current symbol and its neighbours. This is \emph{intersymbol interference} (ISI), a form of distortion.
+
+\subsection{A simple model: one echo}
+
+Let the received sample be
+\begin{equation}
+  r[n] = x[n] + a\,x[n-1] + w[n],
+  \label{eq:echo-model}
+\end{equation}
+where $x[n]=\pm1$ are polar symbols, $0\le a<1$ is the strength of an echo that arrives one symbol late, and $w[n]$ is Gaussian noise with standard deviation $\sigma$. \Cref{fig:isi} shows $x$, the echo and their sum for $a=0.5$.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=1.4cm,y=0.9cm,>=stealth]
+\draw[->] (-0.2,0) -- (5.6,0) node[right,font=\scriptsize] {$t$};
+\draw[->] (0,-2.2) -- (0,2.4) node[above,font=\scriptsize] {$V$};
+\foreach \lev/\x in {1/0,-1/1,1/2,1/3,-1/4}{
+  \draw[blue!70!black,thick] (\x,\lev) -- (\x+1,\lev);
+}
+\foreach \a/\b/\x in {1/-1/1,-1/1/2,1/-1/4}{
+  \draw[blue!70!black,thick] (\x,\a) -- (\x,\b);
+}
+\foreach \lev/\x in {0.5/0,0.5/1,-0.5/2,0.5/3,0.5/4}{
+  \draw[orange!80!black,thick,dashed] (\x,\lev) -- (\x+1,\lev);
+}
+\foreach \lev/\x in {1.5/0,-0.5/1,0.5/2,1.5/3,-0.5/4}{
+  \draw[red!70!black,very thick] (\x,\lev) -- (\x+1,\lev);
+}
+\foreach \a/\b/\x in {1.5/-0.5/1,-0.5/0.5/2,0.5/1.5/3,1.5/-0.5/4}{
+  \draw[red!70!black,very thick] (\x,\a) -- (\x,\b);
+}
+\foreach \p/\x in {1/0,0/1,1/2,1/3,0/4}{
+  \node[font=\scriptsize] at (\x+0.5,2.15) {\p};
+}
+\node[font=\scriptsize,blue!70!black,right] at (5.1,-1) {sent};
+\node[font=\scriptsize,orange!80!black,right] at (5.1,-0.5) {echo $0.5x[n-1]$};
+\node[font=\scriptsize,red!70!black,right] at (5.1,1.5) {received sum};
+\end{tikzpicture}
+\caption{ISI with a one-symbol echo of strength $a=0.5$. The sum (red) is the sent level (blue) plus half of the previous level (orange, dashed); the first echo assumes the symbol before the first was a $1$. The received levels are $\pm1.5$ and $\pm0.5$ instead of $\pm1$.}
+\label{fig:isi}
+\end{figure}
+
+When the previous symbol equals the current one, the levels add: the decision margin grows to $1+a$. When the previous symbol is opposite, they subtract: the margin shrinks to $1-a$. The two cases are equally likely, so the bit error probability is the average of the two:
+\begin{keyresult}
+\begin{equation}
+  P_b = \tfrac12\,Q\!\Bigl(\frac{1+a}{\sigma}\Bigr) + \tfrac12\,Q\!\Bigl(\frac{1-a}{\sigma}\Bigr).
+  \label{eq:isi-ber}
+\end{equation}
+The bad case dominates: the error rate is set mainly by the shrunk margin $1-a$.
+\end{keyresult}
+
+\begin{table}[H]
+\centering
+\caption{ISI model with $\sigma=0.3$: error rate from \cref{eq:isi-ber} and from simulating $200\,000$ bits.}
+\label{tab:isi}
+\begin{tabular}{@{}rrr@{}}
+\toprule
+Echo $a$ & Theory & Simulated \\
+\midrule
+0.0 & 0.00043 & 0.00046 \\
+0.3 & 0.00491 & 0.00497 \\
+0.5 & 0.02390 & 0.02407 \\
+0.7 & 0.07933 & 0.07974 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{sanitycheck}
+For $a=0$ the formula collapses to $Q(1/0.3)=Q(3.33)=0.00043$, the ordinary result of \cref{eq:ber-polar}. \emph{Agreed.} A single echo of strength $0.5$ multiplies the error rate by about $56$, from $0.00043$ to $0.0239$. The simulation matches the theory within its sampling error in every row.
+\end{sanitycheck}
+
+Distortion cannot be fixed by raising the transmit power: an echo scales up with the signal, so $a$ stays the same. It is removed by \emph{equalisation} (a filter in the receiver that undoes the channel, studied in a later volume) or avoided by the choice of signalling (the next section).
+
+\section{Multipath and Fading}
+\label{sec:fading}
+
+Radio waves bounce off buildings, the ground and walls, so the receiver gets several copies of the signal with different delays and phases. Two effects follow.
+
+\paragraph{Delay spread and ISI.} The time between the first and the last significant copy is the \emph{delay spread} $\tau$. If the symbol time $T_s$ is much longer than $\tau$, the echoes fall inside the same symbol and ISI is small (``flat'' fading). If $T_s$ is comparable to $\tau$ or shorter, echoes land in later symbols and ISI is severe (``frequency-selective'' fading). \Cref{tab:delay-spread} uses $\tau=1\ \mu$s, typical of a city street.
+
+\begin{table}[H]
+\centering
+\caption{Symbol time against a delay spread of $1\ \mu$s.}
+\label{tab:delay-spread}
+\begin{tabular}{@{}rrrl@{}}
+\toprule
+$R_s$ & $T_s$ & $T_s/\tau$ & Effect \\
+\midrule
+10 ksym/s & 100 $\mu$s & 100 & negligible ISI \\
+100 ksym/s & 10 $\mu$s & 10 & small ISI \\
+1 Msym/s & 1 $\mu$s & 1 & heavy ISI \\
+10 Msym/s & 0.1 $\mu$s & 0.1 & echoes span about ten symbols \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Fading.} The copies add with different phases, sometimes reinforcing and sometimes cancelling. The received power therefore varies randomly as the user moves a fraction of a wavelength. A standard model, when there is no direct path, is \emph{Rayleigh fading}: the received power $h^2$ (in units of its mean) is exponentially distributed, so
+\begin{equation}
+  P(h^2 < x) = 1-e^{-x}.
+  \label{eq:rayleigh}
+\end{equation}
+For power $10$~dB below the mean, $x=0.1$ and $P=1-e^{-0.1}=0.0952$; the simulation gave $0.0946$. A fade of $10$~dB or worse occurs about $9.5\%$ of the time.
+
+\begin{workedexample}[How much margin for a 1\% outage?]
+We want the link to work except $1\%$ of the time. Solve $1-e^{-x}=0.01$: $x=-\ln0.99=0.01005$. In dB, $10\log_{10}0.01005=-19.98$~dB. The link needs about $20$~dB of \emph{fade margin} above its minimum requirement, which is a large part of why wireless links are more costly in power than wired ones.
+\end{workedexample}
+
+\begin{sanitycheck}
+For small $x$, $1-e^{-x}\approx x$, so $P\approx x$ directly: $P=1\%$ gives $x\approx0.01$, $-20$~dB. \emph{Agreed.} Each tenfold reduction in outage probability costs $10$~dB.
+\end{sanitycheck}
+
+\paragraph{The idea behind OFDM.} Equation~\eqref{eq:isi-ber} and \cref{tab:delay-spread} suggest a remedy: if $T_s\gg\tau$, ISI vanishes. A high bit rate needs fast symbols, but we can instead split the data among many \emph{slow} parallel streams on closely spaced frequencies, each with a long $T_s$. This is \emph{orthogonal frequency-division multiplexing} (OFDM), the basis of Wi-Fi, 4G and 5G, and it is where this book is heading.
+
+\section{Remedies at a Glance}
+\label{sec:remedies}
+
+\begin{table}[H]
+\centering
+\caption{Impairments and the usual ways to fight them.}
+\label{tab:remedies}
+\begin{tabularx}{\linewidth}{@{}l Y Y@{}}
+\toprule
+Impairment & Cause & Remedies \\
+\midrule
+Noise & Thermal and receiver electronics & Low-noise first stage, narrower bandwidth, more signal power, error-correcting codes \\
+Interference & Other transmitters on the same band & Filtering, frequency planning, directional antennas, power control, scheduling \\
+Distortion (ISI) & Frequency-dependent channel, echoes & Equalisation, slower symbols, OFDM, linear amplifiers \\
+Fading & Multipath & Fade margin, diversity (several antennas or paths), coding, retransmission \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{A Short Computer Lab}
+\label{sec:lab23}
+
+\lstinputlisting[caption={SINR, noise-figure cascade, ISI, Rayleigh fading and delay spread.},label={lst:impairments}]{code/ch23_impairments.py}
+
+Expected output:
+\begin{lstlisting}[language={},numbers=none,frame=single]
+signal -70.0 dBm, noise -95.0 dBm, interference -85.0 dBm
+SNR  = 25.00 dB
+SINR = 14.59 dB
+
+cascade noise figure = 1.84 dB, total gain = 44.0 dB
+mixer first          = 9.04 dB
+
+echo a   BER (sigma = 0.3)
+   0.0   0.00046
+   0.3   0.00497
+   0.5   0.02407
+   0.7   0.07974
+
+simulated fraction of time 10 dB below mean: 0.0946
+theory 1 - exp(-0.1)                       : 0.0952
+
+delay spread 1 us:
+  Rs =      10 ksym/s  Ts =   100.00 us  Ts/spread =   100.00
+  Rs =     100 ksym/s  Ts =    10.00 us  Ts/spread =    10.00
+  Rs =    1000 ksym/s  Ts =     1.00 us  Ts/spread =     1.00
+  Rs =   10000 ksym/s  Ts =     0.10 us  Ts/spread =     0.10
+\end{lstlisting}
+
+\begin{chaptertakeaway}
+\begin{itemize}
+    \item Noise is added randomly, interference is another signal, distortion changes the signal's shape.
+    \item Friis: $F=F_1+(F_2-1)/G_1+\cdots$; put a low-noise, high-gain stage first.
+    \item $\mathrm{SINR}=S/(N+I)$, with powers added in milliwatts.
+    \item With one echo $a$: $P_b=\tfrac12Q\bigl(\tfrac{1+a}{\sigma}\bigr)+\tfrac12Q\bigl(\tfrac{1-a}{\sigma}\bigr)$; more power does not cure ISI.
+    \item Rayleigh fading: $P(h^2<x)=1-e^{-x}$; $1\%$ outage needs about $20$~dB of margin. Long symbols or OFDM beat delay spread.
+\end{itemize}
+\end{chaptertakeaway}
+
+\section*{Exercises}
+\addcontentsline{toc}{section}{Exercises}
+
+\exercise[Warm-up] Classify each as noise, interference or distortion: (a) hiss from a resistor, (b) a neighbour's Wi-Fi, (c) an echo in a hall, (d) a clipped amplifier.
+
+\exercise[Calculation] $S=-60$~dBm, $N=-90$~dBm, $I=-90$~dBm. Find the SNR and the SINR.
+
+\exercise[Calculation] Two interferers of $-80$~dBm each arrive together. What is their total power in dBm?
+
+\exercise[Calculation] Find the noise figure of the cascade LNA ($20$~dB, $1.5$~dB) followed by a mixer ($-6$~dB, $8$~dB) alone.
+
+\exercise[Calculation] For $a=0.5$ and $\sigma=0.3$, compute $P_b$ from \cref{eq:isi-ber}, with $Q(5)=2.87\times10^{-7}$ and $Q(1.667)=0.0478$.
+
+\exercise[Calculation] For Rayleigh fading, what fraction of time is the power more than $20$~dB below the mean?
+
+\exercise[Calculation] The delay spread is $2\ \mu$s. Which symbol rates give $T_s/\tau\ge10$?
+
+\exercise[Concept] Why must noise and interference powers be added in milliwatts rather than dB?
+
+\exercise[Concept] Why does raising the transmit power not remove ISI?
+
+\exercise[Lab] Set $\sigma=0.2$ in the ISI loop and compare the simulated error rates with \cref{eq:isi-ber} for $a=0.5$.
+
+\section*{Answers to Selected Exercises}
+\addcontentsline{toc}{section}{Answers to Selected Exercises}
+
+\textbf{23.1:} (a) noise, (b) interference, (c) distortion, (d) distortion.
+
+\textbf{23.2:} SNR $=30$~dB. $N+I=2\times10^{-9}$~mW $=-86.99$~dBm, so SINR $=-60+86.99=26.99$~dB.
+
+\textbf{23.3:} Two equal powers sum to twice the power: $-80+3.01=-76.99$~dBm.
+
+\textbf{23.4:} $F=1.413+5.31/100=1.466$, which is $1.66$~dB.
+
+\textbf{23.5:} $P_b=\tfrac12(2.87\times10^{-7})+\tfrac12(0.0478)=0.0239$.
+
+\textbf{23.6:} $x=0.01$: $1-e^{-0.01}=0.00995$, about $1\%$.
+
+\textbf{23.7:} $T_s\ge10\tau=20\ \mu$s, so $R_s\le1/(20\ \mu\mathrm{s})=50$~ksym/s.
+
+\textbf{23.8:} Decibels are logarithms: $\log(a+b)\ne\log a+\log b$. Powers add only in linear units.
+
+\textbf{23.9:} An echo is a scaled copy of the signal itself, so doubling the signal doubles the echo; the ratio $a$ between them stays the same.
+
+\section*{Further Reading}
+\addcontentsline{toc}{section}{Further Reading}
+Fading models, equalisation and OFDM are developed in the wireless volumes of this series. For noise figure and receiver design, the standard microwave-engineering textbooks treat the Friis formula in detail.
