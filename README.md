@@ -4,7 +4,7 @@
 One Overleaf/LaTeX project. It starts from "what is a bit" and assumes no
 background in electronics or communication engineering.
 
-**Status:** Chapters 1–15 drafted (of 24). See [`docs/Outline.md`](docs/Outline.md).
+**Status:** Chapters 1–20 drafted (of 24). See [`docs/Outline.md`](docs/Outline.md).
 
 ## Build
 

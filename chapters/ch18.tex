@@ -1,0 +1,261 @@
+\chapter{Wired vs Wireless Communication}
+\label{ch:wired-wireless}
+
+\begin{prerequisites}
+Chapter~\ref{ch:signal-media} (copper, fibre and radio) and Chapter~\ref{ch:transmitter-channel-receiver} (path loss, noise and link budgets).
+\end{prerequisites}
+
+\begin{learningobjectives}
+After studying this chapter you should be able to:
+\begin{enumerate}
+    \item Distinguish guided (wired) from unguided (wireless) channels.
+    \item Explain why loss grows linearly in dB with length on a cable but with $\log d$ over the air.
+    \item Use the path-loss exponent model $L(d)=L(d_0)+10n\log_{10}(d/d_0)$.
+    \item Explain why a radio channel is a shared medium and compute the share per user.
+    \item Compare wired and wireless links for capacity, reliability, security, mobility and cost.
+    \item Choose a suitable medium for a given application.
+\end{enumerate}
+\end{learningobjectives}
+
+\section{Guided and Unguided Channels}
+\label{sec:guided-unguided}
+
+A \emph{wired} channel guides the signal along a physical path: a copper pair, a coaxial cable or an optical fibre (Chapter~\ref{ch:signal-media}). A \emph{wireless} channel lets the signal spread through space, with no physical path. The difference seems small, but it changes almost every property of the link, as this chapter shows.
+
+\begin{chemlens}
+Think of liquid in a pipe versus a spray in the open air. A pipe delivers nearly all of the liquid to the far end, but you must lay it first and it only goes where the pipe goes. A spray reaches anyone in the area, but most of the liquid is lost in all directions and everyone in range receives some. Wired links behave like the pipe; wireless links like the spray.
+\end{chemlens}
+
+\section{Typical Wired and Wireless Links}
+\label{sec:typical-links}
+
+\paragraph{Wired.} Ethernet over twisted pair connects computers inside buildings; coaxial cable has long carried cable television and broadband; optical fibre carries most long-distance and backbone traffic; and instrument cables connect plant sensors to control systems.
+
+\paragraph{Wireless.} Wi-Fi gives short-range access in homes and offices. Bluetooth links nearby devices. Cellular networks (4G, 5G and their successors) cover wide areas and support moving users. Microwave links hop between towers without laying cable, and satellite links reach ships, aircraft and remote sites.
+
+\section{How Loss Grows With Distance}
+\label{sec:loss-distance}
+
+\paragraph{Cable.} The signal is confined, and every kilometre removes the same fraction of the power. If the loss is $\alpha$~dB per km then the loss after $L$~km is $\alpha L$~dB (\cref{eq:fibre-loss}). The power itself falls \emph{exponentially} with length, $10^{-\alpha L/10}$.
+
+\paragraph{Free space.} The signal spreads over an ever larger sphere, so the power density falls as $1/d^2$, and the loss in decibels is $20\log_{10}d+\text{const}$ (\cref{eq:fspl}). Tenfold more distance adds $20$~dB, not tenfold more dB.
+
+\begin{table}[H]
+\centering
+\caption{Loss over distance: fibre at $0.2$~dB/km and free space at $2.4$~GHz (isotropic antennas).}
+\label{tab:loss-compare}
+\begin{tabular}{@{}rrr@{}}
+\toprule
+Distance & Fibre loss (dB) & Free-space loss (dB) \\
+\midrule
+10 m    & 0.002  & 60.05 \\
+100 m   & 0.020  & 80.05 \\
+1 km    & 0.200  & 100.05 \\
+10 km   & 2.000  & 120.05 \\
+100 km  & 20.000 & 140.05 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Reading the table.} Over any of these distances fibre loses far less than the isotropic radio link. The table does \emph{not} mean radio is hopeless: practical radio systems use antennas that focus power (gain) and the transmitters and receivers are built for these losses. But it explains why long-distance links are mostly fibre, and why radio is used where cables are impractical or the users move.
+Note the different shape: loss on fibre starts at nearly zero and keeps growing in proportion to the length, while radio loss starts high and grows slowly, with $6.02$~dB for each doubling of distance.
+
+\subsection{Real environments: the path-loss exponent}
+
+Indoors, in cities, and through walls and trees, radio power falls faster than free space predicts. A common model replaces the factor $2$ in $20\log_{10}d = 10\cdot2\cdot\log_{10}d$ by a \emph{path-loss exponent} $n$:
+\begin{equation}
+  L(d) = L(d_0) + 10\,n\,\log_{10}\frac{d}{d_0} .
+  \label{eq:path-loss-exponent}
+\end{equation}
+Here $L(d_0)$ is the loss at a reference distance $d_0$ (often $1$~m) and $n$ is $2$ in free space and larger in obstructed environments (values from about $3$ to $4$ are commonly used for obstructed indoor and urban paths; the right value must be measured for each environment). Each tenfold increase in distance adds $10n$~dB: $20$~dB for $n=2$, $30$~dB for $n=3$ and $40$~dB for $n=4$.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=2.2cm,y=0.019cm,>=stealth]
+\draw[->] (0,0) -- (5.2,0) node[right,font=\scriptsize] {$d$};
+\draw[->] (0,0) -- (0,260) node[above,font=\scriptsize] {loss (dB)};
+\foreach \x/\l in {0/1~m,1/10~m,2/100~m,3/1~km,4/10~km,5/100~km}{
+  \draw (\x,0) -- (\x,-5); \node[font=\scriptsize,below] at (\x,-5) {\l};
+}
+\foreach \y in {40,80,120,160,200,240}{
+  \draw[gray!30] (0,\y) -- (5.1,\y); \node[font=\scriptsize,left] at (0,\y) {\y};
+}
+\draw[blue!70!black,thick,domain=0:5,samples=40] plot (\x,{40.05+20*\x});
+\draw[orange!80!black,thick,domain=0:5,samples=40] plot (\x,{40.05+30*\x});
+\draw[red!70!black,thick,domain=0:4.8,samples=40] plot (\x,{40.05+40*\x});
+\draw[green!40!black,thick,domain=0:5,samples=80] plot (\x,{2*pow(10,\x-4)});
+\node[font=\scriptsize,blue!70!black,right] at (5.02,140) {$n=2$};
+\node[font=\scriptsize,orange!80!black,right] at (5.02,190) {$n=3$};
+\node[font=\scriptsize,red!70!black,left] at (4.75,235) {$n=4$};
+\node[font=\scriptsize,green!40!black,right] at (5.02,22) {fibre};
+\end{tikzpicture}
+\caption{Loss against distance (logarithmic axis). Radio loss with exponent $n$ is a straight line of slope $10n$~dB per decade, starting at $40.05$~dB at $1$~m for $2.4$~GHz. Fibre at $0.2$~dB/km is nearly zero at short range and reaches only $20$~dB at $100$~km.}
+\label{fig:loss-vs-distance}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{Loss at $2.4$~GHz for several path-loss exponents ($L(1\ \mathrm{m}) = 40.05$~dB).}
+\label{tab:exponent}
+\begin{tabular}{@{}rrrr@{}}
+\toprule
+$n$ & $L(10\ \mathrm{m})$ & $L(100\ \mathrm{m})$ & Extra dB per decade \\
+\midrule
+2.0 & 60.1 & 80.1  & 20 \\
+3.0 & 70.1 & 100.1 & 30 \\
+4.0 & 80.1 & 120.1 & 40 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{sanitycheck}
+For $n=3$: $L(10) = 40.05 + 30\log_{10}10 = 70.05$ and $L(100) = 40.05+30\times2 = 100.05$. \emph{Agreed with the table.} For $n=2$ the model reproduces the free-space values $60.05$ and $80.05$ of \cref{tab:fspl}. \emph{Agreed.}
+\end{sanitycheck}
+
+\section{A Shared Medium}
+\label{sec:shared}
+
+A cable reaches only the equipment connected to it, and a switch can give each connection its own capacity. Radio waves are heard by every receiver in range tuned to that frequency, so a radio channel is \emph{shared}. If $N$ users share a channel of total capacity $C$ and take turns fairly, each gets about $C/N$.
+
+\begin{table}[H]
+\centering
+\caption{Share per user when a $100$~Mbit/s radio channel is shared equally (illustration).}
+\label{tab:share}
+\begin{tabular}{@{}rr@{}}
+\toprule
+Users $N$ & Rate each (Mbit/s) \\
+\midrule
+1  & 100.00 \\
+4  & 25.00 \\
+10 & 10.00 \\
+50 & 2.00 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Two transmissions on the same frequency at the same time interfere, so radio systems need rules for \emph{who may transmit when}. Regulators allocate frequency bands: some are \emph{licensed} to one operator, such as many cellular bands, and others are \emph{unlicensed}, open to anyone who follows power and technical rules, such as the Wi-Fi bands.
+The principle of splitting a channel among users is taken up in the next chapter.
+
+\section{Duplexing: Two Directions on One Medium}
+\label{sec:duplexing}
+
+A full-duplex link needs both directions at once. Wired links can use separate wire pairs or fibres for each direction. On a single radio channel, two methods are used. \emph{Frequency-division duplexing} (FDD) uses one frequency for each direction. \emph{Time-division duplexing} (TDD) uses one frequency and lets the two ends take turns very quickly. Mobile networks use both methods in different bands.
+
+\section{Reliability, Security and Mobility}
+\label{sec:reliability-security}
+
+\begin{itemize}
+    \item \textbf{Reliability.} A cable's behaviour is stable, so wired links have steady rates and low error rates. Radio links vary as people and vehicles move, as the weather changes, and as multipath causes \emph{fading}, where the received power drops suddenly. The effect is studied in Chapter~23.
+    \item \textbf{Security.} A cable must be physically tapped, but anybody within range can listen to a radio signal. Wireless systems therefore rely on encryption.
+    \item \textbf{Mobility.} Only radio lets the user move: a mobile phone connects to a succession of base stations as the user travels.
+    \item \textbf{Deployment.} Laying cables or fibre is expensive and slow, especially across rivers, mountains and through built-up areas. A radio tower can cover a wide area quickly.
+\end{itemize}
+
+\section{Choosing a Medium}
+\label{sec:choosing}
+
+\begin{table}[H]
+\centering
+\caption{Wired versus wireless at a glance.}
+\label{tab:wired-wireless}
+\begin{tabularx}{\textwidth}{@{}lYY@{}}
+\toprule
+ & Wired & Wireless \\
+\midrule
+Channel & Guided, private to the link & Open space, shared \\
+Loss with distance & Linear in dB with length & $10n\log_{10}d$, from the start \\
+Capacity per user & Each link has its own & Divided among users in range \\
+Interference & Low (fibre) to moderate (copper) & From other users and equipment \\
+Reliability & Stable & Varies with movement and environment \\
+Security & Physical access needed & Anyone in range can listen \\
+Mobility & None & Full \\
+Installation & Cable must be laid & Quick coverage \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{workedexample}[Choosing for three plant situations]
+(a) A temperature sensor on a rotating dryer drum: cables would be twisted off, so \emph{wireless}. (b) A link between two plants $50$~km apart carrying large data volumes: a long link with high capacity and low loss, so \emph{fibre}. (c) Operators walking around the site with tablets: \emph{wireless}, because they move.
+In practice, real networks mix all of these: wireless at the edges, wired in between.
+\end{workedexample}
+
+\section{A Short Computer Lab}
+\label{sec:lab18}
+
+\lstinputlisting[caption={Loss against distance for cable and radio.},label={lst:wired-wireless}]{code/ch18_wired_wireless.py}
+
+Expected output:
+\begin{lstlisting}[language={},numbers=none,frame=single]
+distance    fibre loss (dB)   free-space loss (dB)
+    0.01 km         0.002              60.05
+    0.10 km         0.020              80.05
+    1.00 km         0.200             100.05
+   10.00 km         2.000             120.05
+  100.00 km        20.000             140.05
+
+free-space loss at 1 m, 2.4 GHz: 40.05 dB
+   n   10 m   100 m  extra dB per decade
+ 2.0    60.1    80.1      20
+ 3.0    70.1   100.1      30
+ 4.0    80.1   120.1      40
+  1 users share 100 Mbit/s -> 100.00 Mbit/s each
+  4 users share 100 Mbit/s ->  25.00 Mbit/s each
+ 10 users share 100 Mbit/s ->  10.00 Mbit/s each
+ 50 users share 100 Mbit/s ->   2.00 Mbit/s each
+
+doubling distance: free space +6.02 dB, fibre +0.2 dB per extra km only
+\end{lstlisting}
+
+\begin{chaptertakeaway}
+\begin{itemize}
+    \item Wired channels guide the signal; wireless channels let it spread, and the medium is shared.
+    \item Cable loss grows linearly in dB with length ($\alpha L$). Radio loss grows as $10n\log_{10}d$: $20$~dB per decade in free space, $30$--$40$~dB per decade in obstructed environments.
+    \item Radio capacity is divided among the users in range; wireless needs rules for who transmits when.
+    \item Wired links are stable and secure; wireless links give mobility and fast coverage but vary and are easier to overhear.
+    \item Real networks combine the media.
+\end{itemize}
+\end{chaptertakeaway}
+
+\section*{Exercises}
+\addcontentsline{toc}{section}{Exercises}
+
+\exercise[Calculation] Find the free-space loss at $2.4$~GHz at $50$~m, using $L(1\ \mathrm{m})=40.05$~dB.
+
+\exercise[Calculation] Use \cref{eq:path-loss-exponent} with $n=3.5$ and $L(1\ \mathrm{m})=40.05$~dB to find the loss at $30$~m.
+
+\exercise[Calculation] At what length does a $0.2$~dB/km fibre lose $20$~dB? Compare with the free-space loss at $2.4$~GHz over $1$~km.
+
+\exercise[Calculation] Nine users share a $54$~Mbit/s radio channel equally. What rate does each get?
+
+\exercise[Calculation] By how many dB does the loss increase when the distance goes from $10$~m to $40$~m with $n=3$? With $n=2$?
+
+\exercise[Concept] Explain why cable loss is linear in dB with length but radio loss is linear in $\log_{10}d$.
+
+\exercise[Concept] Why is eavesdropping easier on a wireless link, and what is the usual remedy?
+
+\exercise[Concept] Which medium would you choose for (a) a sensor on a rotating dryer drum, (b) a $500$~km link between two plants, (c) a mobile phone? Give a reason for each.
+
+\exercise[Lab] Change the program to print the loss at $5$~GHz instead of $2.4$~GHz for the same distances, and find how much more the loss is at each distance.
+
+\section*{Answers to Selected Exercises}
+\addcontentsline{toc}{section}{Answers to Selected Exercises}
+
+\textbf{18.1:} $40.05 + 20\log_{10}50 = 40.05+33.98 = 74.03$~dB.
+
+\textbf{18.2:} $40.05 + 35\log_{10}30 = 40.05 + 35\times1.4771 = 40.05+51.70 = 91.75$~dB.
+
+\textbf{18.3:} $20/0.2 = 100$~km. Free space over just $1$~km at $2.4$~GHz is $100.05$~dB, five times larger than the fibre loss over $100$~km.
+
+\textbf{18.4:} $54/9 = 6$~Mbit/s each.
+
+\textbf{18.5:} $10n\log_{10}4$: for $n=3$, $30\times0.602 = 18.06$~dB; for $n=2$, $20\times0.602 = 12.04$~dB.
+
+\textbf{18.6:} On a cable each kilometre removes the same fraction of the power, so the loss in dB adds up in proportion to length. In free space the power spreads over a sphere of area $4\pi d^2$, so power density falls as $1/d^2$, and $10\log_{10}(1/d^2) = -20\log_{10}d$.
+
+\textbf{18.7:} A radio signal spreads through space, so any receiver in range can pick it up; a cable must be physically accessed. The usual remedy is encryption of the transmitted data.
+
+\textbf{18.8:} (a) Wireless, because cables would be twisted. (b) Fibre, for its very low loss and high capacity over long distance. (c) Wireless, because the user moves.
+
+\section*{Further Reading}
+\addcontentsline{toc}{section}{Further Reading}
+Wireless propagation, fading and multiple access are developed in the wireless volumes of this series. The next chapter looks at how whole systems are organised: topologies, layers and networks.

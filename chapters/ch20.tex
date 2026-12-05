@@ -1,0 +1,298 @@
+\chapter{How One Bit Travels from Sender to Receiver}
+\label{ch:one-bit}
+
+\begin{prerequisites}
+Chapters~\ref{ch:binary-arithmetic-logic} (parity), \ref{ch:text-ascii-unicode} (ASCII), \ref{ch:signal-media} (propagation), \ref{ch:comm-system}--\ref{ch:architectures} (the communication system, the channel and packets).
+\end{prerequisites}
+
+\begin{learningobjectives}
+After studying this chapter you should be able to:
+\begin{enumerate}
+    \item Follow a character from the keyboard to a distant screen, naming each stage.
+    \item Map bits to a waveform (polar signalling) and relate the bit rate to the bit duration.
+    \item State and use the bit error probability $Q(A/\sigma)=Q(\sqrt{\mathrm{SNR}})$ for polar signalling in Gaussian noise.
+    \item Explain how a receiver samples, decides and checks parity, and what parity can and cannot tell it.
+    \item Compute the end-to-end delay as transmission plus propagation time, and the bits in flight.
+\end{enumerate}
+\end{learningobjectives}
+
+\section{The Whole Journey}
+\label{sec:journey}
+
+This chapter ties together everything in this volume by following one very small message, the letters \texttt{HI}, from the sender's keyboard to the receiver's screen. Each stage is something you have already met. \Cref{fig:journey} shows them in order, with the data as they look at each stage for the letter \texttt{H}.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,>=stealth,
+  box/.style={draw,rounded corners=2pt,fill=blue!6,minimum width=2.15cm,minimum height=0.9cm,align=center,font=\scriptsize},
+  dat/.style={font=\ttfamily\scriptsize,align=center}]
+\node[box] (a) at (0,0)    {1. Source\\key \texttt{H}};
+\node[box] (b) at (2.9,0)  {2. Source\\encoder};
+\node[box] (c) at (5.8,0)  {3. Channel\\encoder};
+\node[box] (d) at (8.7,0)  {4. Modulator};
+\node[box,fill=orange!12] (e) at (11.6,0) {5. Channel};
+\node[box] (f) at (11.6,-2.6) {6. Sampler\\and decision};
+\node[box] (g) at (8.7,-2.6)  {7. Channel\\decoder};
+\node[box] (h) at (5.8,-2.6)  {8. Source\\decoder};
+\node[box,fill=green!10] (i) at (2.9,-2.6)  {9. Destination\\key \texttt{H}};
+\draw[->] (a) -- (b); \draw[->] (b) -- (c); \draw[->] (c) -- (d); \draw[->] (d) -- (e);
+\draw[->] (e) -- (f); \draw[->] (f) -- (g); \draw[->] (g) -- (h); \draw[->] (h) -- (i);
+\node[dat] at (2.9,0.95)  {01001000};
+\node[dat] at (5.8,0.95)  {010010000};
+\node[dat] at (8.7,0.95)  {$-1,+1,-1,\ldots$ V};
+\node[dat] at (11.6,0.95) {$+$noise};
+\node[dat] at (11.6,-1.65) {$>0\to1$};
+\node[dat] at (8.7,-1.65) {parity ok?};
+\node[dat] at (5.8,-1.65) {01001000};
+\end{tikzpicture}
+\caption{The journey of the letter \texttt{H}. Under the boxes are the data at each stage: the ASCII code (Chapter~\ref{ch:text-ascii-unicode}), the code with an even-parity bit (Chapter~\ref{ch:binary-arithmetic-logic}), voltage levels, and the receiver's decision.}
+\label{fig:journey}
+\end{figure}
+
+\begin{enumerate}
+    \item \textbf{Source.} A key press on \texttt{H}.
+    \item \textbf{Source encoder.} The character becomes its ASCII code, $72 = 01001000$.
+    \item \textbf{Channel encoder.} An even-parity bit is appended: \texttt{H} has two ones, so the bit is $0$, giving $010010000$. For \texttt{I} $=01001001$ (three ones) the parity bit is $1$, giving $010010011$.
+    \item \textbf{Modulator.} Each bit becomes a voltage for one bit duration $T_b$: $+A$ for a $1$ and $-A$ for a $0$ (\cref{sec:polar}).
+    \item \textbf{Channel.} The waveform is attenuated and noise is added.
+    \item \textbf{Sampler and decision.} The receiver samples the waveform in the middle of each bit interval and decides $1$ if the sample is above $0$ and $0$ otherwise.
+    \item \textbf{Channel decoder.} The receiver checks that each group of nine bits has an even number of ones.
+    \item \textbf{Source decoder.} The eight data bits become a character again.
+    \item \textbf{Destination.} The screen shows \texttt{H}.
+\end{enumerate}
+
+In a real network, headers and addresses (Chapter~\ref{ch:architectures}) are added around these bits before modulation, and the same chain is repeated at every link along the way.
+
+\section{From Bits to a Waveform}
+\label{sec:polar}
+
+The simplest mapping is \emph{polar signalling} (also called bipolar NRZ): a $1$ is sent as a voltage $+A$ and a $0$ as $-A$, each lasting $T_b$ seconds. If one bit lasts $T_b$, then $1/T_b$ bits are sent per second, the \emph{bit rate} (relation \cref{eq:period} again):
+\[
+  R_b = \frac{1}{T_b}, \qquad\text{for example } R_b = 1\ \mathrm{Mbit/s} \Rightarrow T_b = 1\ \mu\mathrm{s}.
+\]
+The average power of this waveform is $A^2$ (into $1\ \Omega$), because $x(t)^2 = A^2$ at all times.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=1.15cm,y=0.9cm,>=stealth]
+\draw[->] (-0.2,0) -- (9.5,0) node[right,font=\scriptsize] {$t$};
+\draw[->] (0,-2.6) -- (0,3.0) node[above,font=\scriptsize] {$V$};
+\draw[dashed,gray] (0,0) -- (9.3,0);
+\node[font=\scriptsize,gray,right] at (9.3,0.25) {threshold};
+\foreach \lev/\x in {-1/0,1/1,-1/2,-1/3,1/4,-1/5,-1/6,-1/7,-1/8}{
+  \draw[blue!70!black,thick] (\x,\lev) -- (\x+1,\lev);
+}
+\foreach \x in {1,2,3,4,5,6,7,8}{
+  \draw[blue!70!black,thick] (\x,-1) -- (\x,1);
+}
+\foreach \b/\x in {0/0,1/1,0/2,0/3,1/4,0/5,0/6,0/7,0/8}{
+  \node[font=\scriptsize] at (\x+0.5,2.7) {\b};
+  \draw[gray!40,dashed] (\x,-2.4) -- (\x,2.4);
+}
+\draw[gray!40,dashed] (9,-2.4) -- (9,2.4);
+\foreach \r/\x in {-0.587/0,2.043/1,-1.659/2,-1.276/3,0.798/4,-0.744/5,-0.610/6,-0.931/7}{
+  \fill[red!70!black] (\x+0.5,\r) circle (2pt);
+}
+\fill[red!70!black,draw=black,thick] (8.5,0.064) circle (3pt);
+\node[font=\scriptsize,red!70!black,below] at (8.5,-0.2) {error};
+\node[font=\scriptsize,blue!70!black,left] at (-0.1,1.0) {$+A$};
+\node[font=\scriptsize,blue!70!black,left] at (-0.1,-1.0) {$-A$};
+\end{tikzpicture}
+\caption{The nine bits of \texttt{H} plus its parity bit (\texttt{010010000}) as a polar waveform (blue), with the received samples (red dots) taken at the centre of each bit after noise with $A/\sigma=1.25$. The last sample (the parity bit) is just above the threshold and is decided wrongly as a $1$.}
+\label{fig:polar}
+\end{figure}
+
+\section{Noise and the Decision}
+\label{sec:decision}
+
+At the receiver, each sample is $r = x + n$ where $x=\pm A$ is the sent level and $n$ is noise. We model $n$ as \emph{Gaussian}, the usual shape of thermal noise (\cref{sec:thermal-noise}), with zero mean and standard deviation $\sigma$, so its power is $\sigma^2$. The decision rule is: choose $1$ if $r>0$, and $0$ otherwise. If $x=+A$ was sent, an error occurs when the noise is so negative that $A+n<0$, that is, $n<-A$.
+
+Define the function $Q(x)$ as the probability that a standard normal random variable (mean $0$, standard deviation $1$) exceeds $x$. By symmetry of the Gaussian, $P(n<-A) = P(n>A) = Q(A/\sigma)$, and the same holds when $-A$ is sent. So
+\begin{keyresult}
+\textbf{Bit error probability for polar signalling in Gaussian noise:}
+\begin{equation}
+  P_b = Q\!\Bigl(\frac{A}{\sigma}\Bigr) = Q\!\bigl(\sqrt{\mathrm{SNR}}\bigr), \qquad \mathrm{SNR}=\frac{A^2}{\sigma^2},
+  \label{eq:ber-polar}
+\end{equation}
+where $Q(x)=\tfrac12\operatorname{erfc}(x/\sqrt2)$. The error probability falls very quickly as $A/\sigma$ grows.
+\end{keyresult}
+(The tail probability of the Gaussian cannot be written in simpler terms; it is tabulated and available in every numerical library. The derivation of this result and its extensions is in a later volume.)
+
+\begin{table}[H]
+\centering
+\caption{Values of $Q(A/\sigma)$ and the error rate found by simulating $200\,000$ bits.}
+\label{tab:Q}
+\begin{tabular}{@{}rrr@{}}
+\toprule
+$A/\sigma$ & $Q(A/\sigma)$ & Simulated \\
+\midrule
+1.00 & 0.158655 & 0.158820 \\
+1.25 & 0.105650 & 0.105470 \\
+2.00 & 0.022750 & 0.022325 \\
+3.00 & 0.001350 & 0.001315 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Bit error rate against SNR for polar signalling, from \cref{eq:ber-polar}.}
+\label{tab:ber-snr}
+\begin{tabular}{@{}rrr@{}}
+\toprule
+SNR (dB) & $A/\sigma=\sqrt{\mathrm{SNR}}$ & Bit error rate \\
+\midrule
+0  & 1.000 & $1.59\times10^{-1}$ \\
+4  & 1.585 & $5.65\times10^{-2}$ \\
+8  & 2.512 & $6.00\times10^{-3}$ \\
+10 & 3.162 & $7.83\times10^{-4}$ \\
+12 & 3.981 & $3.43\times10^{-5}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{sanitycheck}
+At $\mathrm{SNR}=0$~dB, $A=\sigma$, and the signal is as strong as the noise: $Q(1)=0.159$, about one bit in six wrong. Each extra $2$~dB shrinks the error rate by a large factor: from $10$ to $12$~dB it falls from $7.8\times10^{-4}$ to $3.4\times10^{-5}$, a factor of $23$. The simulation agrees with the theory to within its sampling error (for $A/\sigma=3$ the simulation had about $263$ errors in $200\,000$ bits, theory $270$). \emph{Agreed.} The same channel as in Chapter~\ref{ch:comm-system}: a BSC with crossover probability $p=Q(A/\sigma)$ is the result of deciding bits on a Gaussian channel, which links the two models.
+\end{sanitycheck}
+
+\begin{chemlens}
+This is the signal-to-noise problem of every analytical instrument. A peak is detected reliably only when it stands well above the baseline noise; the table shows quantitatively that going from a peak equal to the noise ($0$~dB) to a peak $3.2$ times the noise ($10$~dB) turns a hopeless measurement into a reliable one.
+\end{chemlens}
+
+\section{What Happened to \texttt{HI}}
+\label{sec:hi}
+
+Running the chain of \cref{fig:journey} on the $18$ bits of \texttt{HI} with parity ($A=1$~V, $\sigma=0.8$~V, so $A/\sigma=1.25$ and $P_b\approx0.106$, about two errors expected in $18$ bits), the lab program obtained one decision error, at bit number $8$. That bit is the \emph{parity bit} of the first byte: it was sent as $0$ ($-1$~V) but received as $+0.064$~V, which is above the threshold, so the receiver decided $1$.
+
+The receiver counted ones in the first group of nine: now an odd number, so the parity check \emph{failed}. Notice what this does and does not tell us. The parity check has correctly detected that \emph{something} went wrong. It cannot say \emph{which} bit, and here the data bits were all right (the decoded text was still \texttt{HI}), because the damaged bit was the parity bit itself. A receiver cannot know this, so it must treat the whole group as suspect and, in a real protocol, ask for it to be sent again. Such retransmission schemes (ARQ) and stronger codes that correct errors are studied in Volume~6.
+
+\section{How Long Does It Take?}
+\label{sec:latency}
+
+Each bit has a duration $T_b$, but a whole message takes longer. For a packet of $L$ bits sent at rate $R$ over a distance $d$ with signal speed $v$, the delay from the start of transmission to the last bit arriving is
+\begin{equation}
+  t = \underbrace{\frac{L}{R}}_{\text{transmission}} + \underbrace{\frac{d}{v}}_{\text{propagation}} .
+  \label{eq:latency}
+\end{equation}
+Transmission time is the time to push all the bits onto the channel (\cref{eq:store-forward}); propagation time is the time for a bit to travel the distance (\cref{eq:prop-delay}). Queueing and processing delays add to these in real networks (Chapter~22).
+
+\begin{workedexample}[Two links]
+(a) $1500$ bytes ($12\,000$ bits) at $100$~Mbit/s over $1000$~km of fibre ($v=c/1.47$): transmission $120\ \mu\mathrm{s}$, propagation $4.903$~ms; total $5.023$~ms. Propagation dominates.
+(b) The same packet at $1$~Mbit/s over $100$~m of copper ($v=2\times10^8$~m/s): transmission $12.0$~ms, propagation $0.50\ \mu$s. Transmission dominates.
+\end{workedexample}
+
+\paragraph{Bits in flight.} At rate $R$, a link whose one-way propagation delay is $t_p$ holds $R\,t_p$ bits that have left the sender and not yet reached the receiver, the \emph{bandwidth-delay product}. For the link in (a), $10^8\times4.903\times10^{-3}\approx490\,000$ bits, about $61.3$~kB, are travelling in the fibre at any instant. A sender that waits for a reply before sending more would leave the link almost empty, which is why protocols keep many packets in flight.
+
+\begin{sanitycheck}
+$12\,000/10^8 = 1.2\times10^{-4}$~s $=120\ \mu$s. Propagation: $10^{6}\ \mathrm{m}/(2.039\times10^8\ \mathrm{m/s}) = 4.903$~ms. Their sum, $5.023$~ms, is $41$ times the transmission time alone. \emph{Agreed with the lab output.}
+\end{sanitycheck}
+
+\section{A Short Computer Lab}
+\label{sec:lab20}
+
+\lstinputlisting[caption={Polar signalling in Gaussian noise, error rates and delay.},label={lst:one-bit}]{code/ch20_one_bit.py}
+
+Expected output (the random numbers are generated from a fixed seed and Box--Muller noise, so they should repeat, but small differences in the simulated rates are possible on other systems):
+\begin{lstlisting}[language={},numbers=none,frame=single]
+bits   : 0100100001001001
+framed : 010010000010010011 (each byte followed by an even-parity bit)
+
+ n  sent   received  decision
+ 0  -1     -0.587   0
+ 1  +1     +2.043   1
+ 2  -1     -1.659   0
+ 3  -1     -1.276   0
+ 4  +1     +0.798   1
+ 5  -1     -0.744   0
+ 6  -1     -0.610   0
+ 7  -1     -0.931   0
+ 8  -1     +0.064   1  <-- error
+ 9  -1     -1.836   0
+10  +1     +3.095   1
+11  -1     -1.390   0
+12  -1     -0.670   0
+13  +1     +1.277   1
+14  -1     -1.440   0
+15  -1     -1.794   0
+16  +1     +1.930   1
+17  +1     +1.077   1
+
+parity check passes: False   decoded text: 'HI'
+
+A/sigma   theory Q(A/sigma)   simulated (200,000 bits)
+   1.00   0.158655          0.158820
+   1.25   0.105650          0.105470
+   2.00   0.022750          0.022325
+   3.00   0.001350          0.001315
+
+1500-byte packet, 100 Mbit/s, 1000 km of fibre:
+transmission 120.0 us + propagation 4.903 ms = 5.023 ms
+
+SNR (dB)   A/sigma   bit error rate
+       0     1.000   1.59e-01
+       4     1.585   5.65e-02
+       8     2.512   6.00e-03
+      10     3.162   7.83e-04
+      12     3.981   3.43e-05
+
+bits in flight on the link = 490,339 bits = 61.3 kB
+1500 bytes at 1 Mbit/s over 100 m of copper: 12.0 ms + 0.50 us
+\end{lstlisting}
+
+\begin{chaptertakeaway}
+\begin{itemize}
+    \item A bit passes through source encoding, channel encoding, modulation, the channel, sampling and decision, channel decoding and source decoding.
+    \item Polar signalling sends $+A$ for $1$ and $-A$ for $0$ for a duration $T_b=1/R_b$.
+    \item With Gaussian noise of standard deviation $\sigma$ and a threshold at $0$, the bit error probability is $Q(A/\sigma)=Q(\sqrt{\mathrm{SNR}})$, which falls steeply as SNR rises.
+    \item A parity check detects that an error has occurred but cannot say where it is; the failure may even be in the parity bit.
+    \item Delay $=L/R+d/v$; the bandwidth-delay product $Rt_p$ is the number of bits in flight.
+\end{itemize}
+\end{chaptertakeaway}
+
+\section*{Exercises}
+\addcontentsline{toc}{section}{Exercises}
+
+\exercise[Warm-up] Write the letter \texttt{I} as seven-bit ASCII with an even-parity bit, as in the chapter.
+
+\exercise[Calculation] For $A/\sigma = 2$, what is the bit error probability, and how many errors do you expect in $1000$ bits?
+
+\exercise[Calculation] What is the bit error rate for $\mathrm{SNR}=10$~dB? Use \cref{tab:ber-snr}.
+
+\exercise[Calculation] If the noise standard deviation $\sigma$ is halved while $A$ stays the same, by how many dB does the SNR change? What happens to the bit error rate when $A/\sigma$ goes from $1.25$ to $2.5$? ($Q(2.5)=0.00621$.)
+
+\exercise[Calculation] A $500$-byte packet is sent at $10$~Mbit/s over $2$~km of copper with speed $2\times10^8$~m/s. Find the transmission time, the propagation time and the total.
+
+\exercise[Calculation] Find the bandwidth-delay product of a $1$~Gbit/s link with $100$~km of fibre ($n=1.47$).
+
+\exercise[Concept] Why does the receiver sample in the middle of each bit interval rather than at the edges?
+
+\exercise[Concept] Explain why the parity check can fail even though all eight data bits were received correctly.
+
+\exercise[Concept] For a short, slow link and for a long, fast link, which term of \cref{eq:latency} dominates? Why?
+
+\exercise[Lab] Change $\sigma$ in the program to $0.4$ and to $0.2$, run the chain on \texttt{HI} fifty times with different seeds, and count how often the decoded text is wrong. Compare with the theory.
+
+\section*{Answers to Selected Exercises}
+\addcontentsline{toc}{section}{Answers to Selected Exercises}
+
+\textbf{20.1:} \texttt{I} $=1001001$ in seven bits, or $01001001$ in eight; three ones, so the parity bit is $1$: $010010011$.
+
+\textbf{20.2:} $Q(2) = 0.02275$, so about $22.8$ errors in $1000$ bits.
+
+\textbf{20.3:} $7.83\times10^{-4}$ (about one bit in $1300$).
+
+\textbf{20.4:} Halving $\sigma$ doubles $A/\sigma$, so SNR increases by a factor $4$, $+6.02$~dB. The bit error rate falls from $Q(1.25)=0.1057$ to $Q(2.5)=0.00621$, a factor of about $17$.
+
+\textbf{20.5:} $L=4000$ bits. Transmission $4000/10^7 = 400\ \mu$s. Propagation $2000/(2\times10^8) = 10\ \mu$s. Total $410\ \mu$s.
+
+\textbf{20.6:} Propagation delay $10^5/(2.039\times10^8) = 490.3\ \mu$s. Bandwidth-delay product $10^9\times490.3\times10^{-6} \approx 490\,000$ bits ($61.3$~kB).
+
+\textbf{20.7:} Transitions between levels are blurred by the finite bandwidth of the channel and by timing errors, while the middle of the interval is the point farthest from both neighbouring transitions, where the signal has settled to its level.
+
+\textbf{20.8:} The parity bit itself may be the bit that was flipped. Then the data are right, but the count of ones is odd and the check fails. The receiver cannot tell which bit is wrong, so it must treat the whole group as suspect.
+
+\textbf{20.9:} On a short, slow link the transmission time $L/R$ dominates (as in part (b) of the worked example); on a long, fast link the propagation time $d/v$ dominates (part (a)), since the time to push bits is tiny.
+
+\section*{Further Reading}
+\addcontentsline{toc}{section}{Further Reading}
+The performance of polar and other signalling schemes in noise is analysed in the volumes on digital modulation, and retransmission and error-correcting codes in Volume~6. The next chapters of this volume open the question of what limits the rate at which bits can be sent.

@@ -21,11 +21,11 @@ Master file: `main.tex` · Chapter list: `chapters/chapters.tex`
 | 13 | Analog vs Digital Information | Draft |
 | 14 | What Is a Signal? | Draft |
 | 15 | Electrical, Optical and Electromagnetic Signals | Draft |
-| 16 | What Is a Communication System? | Planned |
-| 17 | Transmitter, Channel and Receiver | Planned |
-| 18 | Wired vs Wireless Communication | Planned |
-| 19 | Communication System Architectures | Planned |
-| 20 | How One Bit Travels from Sender to Receiver | Planned |
+| 16 | What Is a Communication System? | Draft |
+| 17 | Transmitter, Channel and Receiver | Draft |
+| 18 | Wired vs Wireless Communication | Draft |
+| 19 | Communication System Architectures | Draft |
+| 20 | How One Bit Travels from Sender to Receiver | Draft |
 | 21 | Bit Rate, Symbol Rate and Data Rate | Planned |
 | 22 | Bandwidth, Latency, Throughput and Reliability | Planned |
 | 23 | Noise, Interference and Signal Distortion | Planned |
