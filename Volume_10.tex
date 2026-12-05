@@ -1,0 +1,36 @@
+\documentclass[11pt,a4paper,twoside,openright]{book}
+
+% =====================================================================
+% Volume 10: Advanced Wireless Communication, 6G and Research Frontiers
+% Compile from the repository root:  latexmk -pdf Volume_10.tex   (or: make vol10)
+% Overleaf: set the main document to Volume_10.tex
+% Shared settings live in shared/preamble.tex; the chapter list is in
+% volumes/vol10/chapters/chapters.tex
+% =====================================================================
+
+% ---- Volume settings (must come before the preamble) ----
+\newcommand{\dcvolnum}{10}
+\newcommand{\dcvoltitle}{Advanced Wireless Communication, 6G and Research Frontiers}
+\newcommand{\dcvolsubtitle}{}
+\newcommand{\dcvolpath}{volumes/vol10}
+
+\input{shared/preamble}
+
+\begin{document}
+
+\frontmatter
+\input{shared/titlepage}
+\input{\dcvolpath/frontmatter/preface}
+\input{shared/notation}
+\tableofcontents
+\listoffigures
+\listoftables
+
+\mainmatter
+\input{\dcvolpath/chapters/chapters}
+
+\backmatter
+% Enable once this volume's chapters cite references (needs at least one \citep):
+% \input{shared/bibliography}
+
+\end{document}

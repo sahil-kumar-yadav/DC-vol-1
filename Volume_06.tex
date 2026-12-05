@@ -1,0 +1,36 @@
+\documentclass[11pt,a4paper,twoside,openright]{book}
+
+% =====================================================================
+% Volume 6: Advanced Digital Communication and Physical-Layer Design
+% Compile from the repository root:  latexmk -pdf Volume_06.tex   (or: make vol6)
+% Overleaf: set the main document to Volume_06.tex
+% Shared settings live in shared/preamble.tex; the chapter list is in
+% volumes/vol06/chapters/chapters.tex
+% =====================================================================
+
+% ---- Volume settings (must come before the preamble) ----
+\newcommand{\dcvolnum}{6}
+\newcommand{\dcvoltitle}{Advanced Digital Communication and Physical-Layer Design}
+\newcommand{\dcvolsubtitle}{}
+\newcommand{\dcvolpath}{volumes/vol06}
+
+\input{shared/preamble}
+
+\begin{document}
+
+\frontmatter
+\input{shared/titlepage}
+\input{\dcvolpath/frontmatter/preface}
+\input{shared/notation}
+\tableofcontents
+\listoffigures
+\listoftables
+
+\mainmatter
+\input{\dcvolpath/chapters/chapters}
+
+\backmatter
+% Enable once this volume's chapters cite references (needs at least one \citep):
+% \input{shared/bibliography}
+
+\end{document}

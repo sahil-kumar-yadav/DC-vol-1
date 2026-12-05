@@ -1,0 +1,36 @@
+\documentclass[11pt,a4paper,twoside,openright]{book}
+
+% =====================================================================
+% Volume 8: Cellular Communication -- From 1G to 5G-Advanced
+% Compile from the repository root:  latexmk -pdf Volume_08.tex   (or: make vol8)
+% Overleaf: set the main document to Volume_08.tex
+% Shared settings live in shared/preamble.tex; the chapter list is in
+% volumes/vol08/chapters/chapters.tex
+% =====================================================================
+
+% ---- Volume settings (must come before the preamble) ----
+\newcommand{\dcvolnum}{8}
+\newcommand{\dcvoltitle}{Cellular Communication}
+\newcommand{\dcvolsubtitle}{From 1G to 5G-Advanced}
+\newcommand{\dcvolpath}{volumes/vol08}
+
+\input{shared/preamble}
+
+\begin{document}
+
+\frontmatter
+\input{shared/titlepage}
+\input{\dcvolpath/frontmatter/preface}
+\input{shared/notation}
+\tableofcontents
+\listoffigures
+\listoftables
+
+\mainmatter
+\input{\dcvolpath/chapters/chapters}
+
+\backmatter
+% Enable once this volume's chapters cite references (needs at least one \citep):
+% \input{shared/bibliography}
+
+\end{document}

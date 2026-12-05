@@ -1,0 +1,35 @@
+\documentclass[11pt,a4paper,twoside,openright]{book}
+
+% =====================================================================
+% Volume 1: Introduction to Digital Communication -- From Information to Bits
+% Compile from the repository root:  latexmk -pdf Volume_01.tex   (or: make vol1)
+% Overleaf: set the main document to Volume_01.tex
+% Shared settings live in shared/preamble.tex; the chapter list is in
+% volumes/vol01/chapters/chapters.tex
+% =====================================================================
+
+% ---- Volume settings (must come before the preamble) ----
+\newcommand{\dcvolnum}{1}
+\newcommand{\dcvoltitle}{Introduction to Digital Communication}
+\newcommand{\dcvolsubtitle}{From Information to Bits}
+\newcommand{\dcvolpath}{volumes/vol01}
+
+\input{shared/preamble}
+
+\begin{document}
+
+\frontmatter
+\input{shared/titlepage}
+\input{\dcvolpath/frontmatter/preface}
+\input{shared/notation}
+\tableofcontents
+\listoffigures
+\listoftables
+
+\mainmatter
+\input{\dcvolpath/chapters/chapters}
+
+\backmatter
+\input{shared/bibliography}
+
+\end{document}
