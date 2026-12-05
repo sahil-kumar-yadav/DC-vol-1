@@ -12,10 +12,10 @@ Master file: `main.tex` · Chapter list: `chapters/chapters.tex`
 | 4 | Data, Messages, Symbols and Signals | Draft |
 | 5 | What Is a Bit? | Draft |
 | 6 | Binary Number System | Draft |
-| 7 | Decimal, Octal and Hexadecimal Number Systems | Planned |
-| 8 | Binary Arithmetic and Logic | Planned |
-| 9 | How Computers Represent Information | Planned |
-| 10 | Text Representation: ASCII and Unicode | Planned |
+| 7 | Decimal, Octal and Hexadecimal Number Systems | Draft |
+| 8 | Binary Arithmetic and Logic | Draft |
+| 9 | How Computers Represent Information | Draft |
+| 10 | Text Representation: ASCII and Unicode | Draft |
 | 11 | Representing Images and Graphics | Planned |
 | 12 | Representing Audio and Video | Planned |
 | 13 | Analog vs Digital Information | Planned |
